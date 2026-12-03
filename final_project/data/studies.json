@@ -1,0 +1,1054 @@
+{
+ "environment": [
+  {
+   "visibility": null,
+   "alpha": 0.0002,
+   "pfa_theory": 0.0,
+   "rmax_theory_wood": 60.0,
+   "rmax_sim_wood": 59.96038818359375,
+   "rmax_theory_concrete": 60.0,
+   "rmax_sim_concrete": 59.96038818359375,
+   "rmax_theory_asphalt": 60.0,
+   "rmax_sim_asphalt": 59.96038818359375,
+   "pfa_sim": 0.0,
+   "pfa_after_filter": 0.0
+  },
+  {
+   "visibility": 400,
+   "alpha": 0.00978,
+   "pfa_theory": 1.5001717388998538e-15,
+   "rmax_theory_wood": 60.0,
+   "rmax_sim_wood": 59.96038818359375,
+   "rmax_theory_concrete": 60.0,
+   "rmax_sim_concrete": 59.96038818359375,
+   "rmax_theory_asphalt": 60.0,
+   "rmax_sim_asphalt": 59.96038818359375,
+   "pfa_sim": 0.0,
+   "pfa_after_filter": 0.0
+  },
+  {
+   "visibility": 200,
+   "alpha": 0.01956,
+   "pfa_theory": 1.7329072941121723e-08,
+   "rmax_theory_wood": 60.0,
+   "rmax_sim_wood": 59.96038818359375,
+   "rmax_theory_concrete": 60.0,
+   "rmax_sim_concrete": 59.94598388671875,
+   "rmax_theory_asphalt": 47.6531531517558,
+   "rmax_sim_asphalt": 47.7923583984375,
+   "pfa_sim": 0.0,
+   "pfa_after_filter": 0.0
+  },
+  {
+   "visibility": 100,
+   "alpha": 0.03912,
+   "pfa_theory": 6.197171260629444e-05,
+   "rmax_theory_wood": 44.69098562596377,
+   "rmax_sim_wood": 44.8538818359375,
+   "rmax_theory_concrete": 41.43954503962512,
+   "rmax_sim_concrete": 41.30682373046875,
+   "rmax_theory_asphalt": 33.123646536925385,
+   "rmax_sim_asphalt": 33.26922607421875,
+   "pfa_sim": 0.0,
+   "pfa_after_filter": 0.0
+  },
+  {
+   "visibility": 50,
+   "alpha": 0.07824,
+   "pfa_theory": 0.004171101440842799,
+   "rmax_theory_wood": 28.221050613462122,
+   "rmax_sim_wood": 28.28533935546875,
+   "rmax_theory_concrete": 26.45557088006485,
+   "rmax_sim_concrete": 26.466796875,
+   "rmax_theory_asphalt": 21.868546717788956,
+   "rmax_sim_asphalt": 21.82861328125,
+   "pfa_sim": 0.00625,
+   "pfa_after_filter": 0.0
+  },
+  {
+   "visibility": 40,
+   "alpha": 0.0978,
+   "pfa_theory": 0.009950628228417862,
+   "rmax_theory_wood": 24.163856685000393,
+   "rmax_sim_wood": 24.24493408203125,
+   "rmax_theory_concrete": 22.720627776829495,
+   "rmax_sim_concrete": 22.71087646484375,
+   "rmax_theory_asphalt": 18.95618048487208,
+   "rmax_sim_asphalt": 18.7244873046875,
+   "pfa_sim": 0.012615740740740742,
+   "pfa_after_filter": 0.0
+  },
+  {
+   "visibility": 25,
+   "alpha": 0.15648,
+   "pfa_theory": 0.03798300620834274,
+   "rmax_theory_wood": 17.25462141681925,
+   "rmax_sim_wood": 17.1544189453125,
+   "rmax_theory_concrete": 16.316352298343805,
+   "rmax_sim_concrete": 16.1461181640625,
+   "rmax_theory_asphalt": 13.852235666802398,
+   "rmax_sim_asphalt": 13.5533447265625,
+   "pfa_sim": 0.04189814814814815,
+   "pfa_after_filter": 0.0
+  },
+  {
+   "visibility": 20,
+   "alpha": 0.1956,
+   "pfa_theory": 0.06016600118879194,
+   "rmax_theory_wood": 14.64281041348547,
+   "rmax_sim_wood": 14.51483154296875,
+   "rmax_theory_concrete": 13.879901608934231,
+   "rmax_sim_concrete": 13.6253662109375,
+   "rmax_theory_asphalt": 11.870922904511577,
+   "rmax_sim_asphalt": 11.68798828125,
+   "pfa_sim": 0.06377314814814815,
+   "pfa_after_filter": 0.0
+  },
+  {
+   "visibility": 15,
+   "alpha": 0.2608,
+   "pfa_theory": 0.09614353623055598,
+   "rmax_theory_wood": 11.80736179822621,
+   "rmax_sim_wood": 11.68798828125,
+   "rmax_theory_concrete": 11.224220290386434,
+   "rmax_sim_concrete": 11.1910400390625,
+   "rmax_theory_asphalt": 9.683951210850806,
+   "rmax_sim_asphalt": 9.6065673828125,
+   "pfa_sim": 0.09884259259259259,
+   "pfa_after_filter": 0.0
+  }
+ ],
+ "range_noise": [
+  {
+   "visibility": null,
+   "range": 3,
+   "snr": 48769.566392191715,
+   "sigma_theory": 0.01001151125400518,
+   "sigma_sim": 0.011140097931808209,
+   "n": 308
+  },
+  {
+   "visibility": null,
+   "range": 6,
+   "snr": 12177.769503141866,
+   "sigma_theory": 0.010046020940472519,
+   "sigma_sim": 0.010952002792226405,
+   "n": 308
+  },
+  {
+   "visibility": null,
+   "range": 10,
+   "snr": 4376.988234421838,
+   "sigma_theory": 0.01012752217922743,
+   "sigma_sim": 0.009669679143486693,
+   "n": 308
+  },
+  {
+   "visibility": null,
+   "range": 15,
+   "snr": 1941.441336042842,
+   "sigma_theory": 0.010285263685815737,
+   "sigma_sim": 0.009855932632574388,
+   "n": 308
+  },
+  {
+   "visibility": null,
+   "range": 20,
+   "snr": 1089.8788126872005,
+   "sigma_theory": 0.010502760184590714,
+   "sigma_sim": 0.010411544342053436,
+   "n": 308
+  },
+  {
+   "visibility": null,
+   "range": 30,
+   "snr": 482.4568910458645,
+   "sigma_theory": 0.011103418095270705,
+   "sigma_sim": 0.011405809600590566,
+   "n": 308
+  },
+  {
+   "visibility": 40,
+   "range": 3,
+   "snr": 27153.514317926994,
+   "sigma_theory": 0.010020665544971512,
+   "sigma_sim": 0.01115042830426821,
+   "n": 308
+  },
+  {
+   "visibility": 40,
+   "range": 6,
+   "snr": 3775.0442998469957,
+   "sigma_theory": 0.010147707898947915,
+   "sigma_sim": 0.011064428470345307,
+   "n": 308
+  },
+  {
+   "visibility": 40,
+   "range": 10,
+   "snr": 621.4877181566458,
+   "sigma_theory": 0.010866309780833553,
+   "sigma_sim": 0.010388339596459528,
+   "n": 308
+  },
+  {
+   "visibility": 40,
+   "range": 15,
+   "snr": 103.87475898422296,
+   "sigma_theory": 0.014427532777816103,
+   "sigma_sim": 0.013891031800800738,
+   "n": 308
+  },
+  {
+   "visibility": 40,
+   "range": 20,
+   "snr": 21.9731617461791,
+   "sigma_theory": 0.024724078803111154,
+   "sigma_sim": 0.02479833449196359,
+   "n": 308
+  },
+  {
+   "visibility": 40,
+   "range": 30,
+   "snr": 1.3811155909158925,
+   "sigma_theory": 0.09074316821745526,
+   "sigma_sim": null,
+   "n": 0
+  },
+  {
+   "visibility": 20,
+   "range": 3,
+   "snr": 15100.177199387983,
+   "sigma_theory": 0.010037130760361373,
+   "sigma_sim": 0.011169044220591109,
+   "n": 308
+  },
+  {
+   "visibility": 20,
+   "range": 6,
+   "snr": 1167.4385994389331,
+   "sigma_theory": 0.010470107571041816,
+   "sigma_sim": 0.011422015139079481,
+   "n": 308
+  },
+  {
+   "visibility": 20,
+   "range": 10,
+   "snr": 87.8926469847164,
+   "sigma_theory": 0.015093707899837355,
+   "sigma_sim": 0.01451563309385856,
+   "n": 308
+  },
+  {
+   "visibility": 20,
+   "range": 15,
+   "snr": 5.52446236366357,
+   "sigma_theory": 0.046190698679878676,
+   "sigma_sim": null,
+   "n": 0
+  },
+  {
+   "visibility": 20,
+   "range": 20,
+   "snr": 0.4394733450797496,
+   "sigma_theory": 0.16019805095268366,
+   "sigma_sim": null,
+   "n": 0
+  },
+  {
+   "visibility": 20,
+   "range": 30,
+   "snr": 0.003906519604164516,
+   "sigma_theory": 1.6958532032075984,
+   "sigma_sim": null,
+   "n": 0
+  }
+ ],
+ "pose": {
+  "distance": [
+   {
+    "distance": 3,
+    "n": 323,
+    "n_pred_front": 792.7977335278362
+   },
+   {
+    "distance": 4,
+    "n": 279,
+    "n_pred_front": 352.35454823459384
+   },
+   {
+    "distance": 6,
+    "n": 128,
+    "n_pred_front": 126.84763736445377
+   },
+   {
+    "distance": 8,
+    "n": 63,
+    "n_pred_front": 64.71818232880295
+   },
+   {
+    "distance": 12,
+    "n": 33,
+    "n_pred_front": 26.208189538110286
+   },
+   {
+    "distance": 16,
+    "n": 15,
+    "n_pred_front": 14.094181929383753
+   },
+   {
+    "distance": 24,
+    "n": 6,
+    "n_pred_front": 5.994689856543185
+   },
+   {
+    "distance": 32,
+    "n": 6,
+    "n_pred_front": 3.2998865079202337
+   }
+  ],
+  "altitude": [
+   {
+    "altitude": 1.0,
+    "n": 63,
+    "n_top": 9,
+    "ground_inner_radius": 1.708463487333063,
+    "ground_inner_theory": 1.7320508075688774
+   },
+   {
+    "altitude": 1.5,
+    "n": 54,
+    "n_top": 0,
+    "ground_inner_radius": 2.5678256772210126,
+    "ground_inner_theory": 2.598076211353316
+   },
+   {
+    "altitude": 2.2,
+    "n": 63,
+    "n_top": 9,
+    "ground_inner_radius": 3.780024523535207,
+    "ground_inner_theory": 3.8105117766515306
+   },
+   {
+    "altitude": 3.0,
+    "n": 72,
+    "n_top": 18,
+    "ground_inner_radius": 5.165288824462125,
+    "ground_inner_theory": 5.196152422706632
+   },
+   {
+    "altitude": 4.0,
+    "n": 63,
+    "n_top": 18,
+    "ground_inner_radius": 6.896715915765981,
+    "ground_inner_theory": 6.92820323027551
+   },
+   {
+    "altitude": 6.0,
+    "n": 18,
+    "n_top": 18,
+    "ground_inner_radius": 10.359095132960302,
+    "ground_inner_theory": 10.392304845413264
+   }
+  ],
+  "pitch": [
+   {
+    "pitch_deg": -20,
+    "n": 33
+   },
+   {
+    "pitch_deg": -10,
+    "n": 75
+   },
+   {
+    "pitch_deg": 0,
+    "n": 63
+   },
+   {
+    "pitch_deg": 10,
+    "n": 70
+   },
+   {
+    "pitch_deg": 20,
+    "n": 45
+   }
+  ]
+ },
+ "velocity": [
+  {
+   "speed": 0,
+   "yaw_rate": 0,
+   "err_raw_mean": 0.005229406241732766,
+   "err_raw_p95": 0.01528097220074939,
+   "err_deskew_mean": 0.005229406241732744,
+   "err_deskew_p95": 0.01528097220074939,
+   "displacement_theory": 0.0,
+   "mean_range": 9.14608699435357,
+   "arc_theory": 0.0
+  },
+  {
+   "speed": 1,
+   "yaw_rate": 0,
+   "err_raw_mean": 0.023807863675545122,
+   "err_raw_p95": 0.08551052515334684,
+   "err_deskew_mean": 0.00522341115412124,
+   "err_deskew_p95": 0.015271331262858167,
+   "displacement_theory": 0.1,
+   "mean_range": 9.139579408565801,
+   "arc_theory": 0.0
+  },
+  {
+   "speed": 2,
+   "yaw_rate": 0,
+   "err_raw_mean": 0.04477416299014731,
+   "err_raw_p95": 0.1680509816104071,
+   "err_deskew_mean": 0.005234321106367359,
+   "err_deskew_p95": 0.015315773031376587,
+   "displacement_theory": 0.2,
+   "mean_range": 9.152315154592003,
+   "arc_theory": 0.0
+  },
+  {
+   "speed": 4,
+   "yaw_rate": 0,
+   "err_raw_mean": 0.05363896060044929,
+   "err_raw_p95": 0.1792349590087468,
+   "err_deskew_mean": 0.005235403113915468,
+   "err_deskew_p95": 0.015343944818575712,
+   "displacement_theory": 0.4,
+   "mean_range": 9.154408380241437,
+   "arc_theory": 0.0
+  },
+  {
+   "speed": 0,
+   "yaw_rate": 0.5,
+   "err_raw_mean": 0.05433541501665013,
+   "err_raw_p95": 0.23029476527497905,
+   "err_deskew_mean": 0.005248832975093414,
+   "err_deskew_p95": 0.015327166417411463,
+   "displacement_theory": 0.0,
+   "mean_range": 9.126671161206366,
+   "arc_theory": 0.22816677903015914
+  },
+  {
+   "speed": 0,
+   "yaw_rate": 1.0,
+   "err_raw_mean": 0.09882329144536302,
+   "err_raw_p95": 0.46878993336157176,
+   "err_deskew_mean": 0.005231219172728554,
+   "err_deskew_p95": 0.015197491024060884,
+   "displacement_theory": 0.0,
+   "mean_range": 9.10262899183596,
+   "arc_theory": 0.455131449591798
+  },
+  {
+   "speed": 2,
+   "yaw_rate": 1.0,
+   "err_raw_mean": 0.09184069944096017,
+   "err_raw_p95": 0.39979706338321647,
+   "err_deskew_mean": 0.005218114764968039,
+   "err_deskew_p95": 0.015138478716694855,
+   "displacement_theory": 0.2,
+   "mean_range": 9.110752188511427,
+   "arc_theory": 0.45553760942557137
+  },
+  {
+   "speed": 4,
+   "yaw_rate": 1.5,
+   "err_raw_mean": 0.13392023006405468,
+   "err_raw_p95": 0.5561612184931402,
+   "err_deskew_mean": 0.005233992963326536,
+   "err_deskew_p95": 0.015168797021930774,
+   "displacement_theory": 0.4,
+   "mean_range": 9.101330714625966,
+   "arc_theory": 0.6825998035969476
+  }
+ ],
+ "target": [
+  {
+   "visibility": null,
+   "material": "white_paint",
+   "rho_d": 0.85,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "white_paint",
+   "rho_d": 0.85,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "white_paint",
+   "rho_d": 0.85,
+   "distance": 14.0,
+   "n_mean": 29.333333333333332,
+   "n_by_yaw": [
+    20,
+    34,
+    34
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "wood",
+   "rho_d": 0.45,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "wood",
+   "rho_d": 0.45,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "wood",
+   "rho_d": 0.45,
+   "distance": 14.0,
+   "n_mean": 29.333333333333332,
+   "n_by_yaw": [
+    20,
+    34,
+    34
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "concrete",
+   "rho_d": 0.3,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "concrete",
+   "rho_d": 0.3,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "concrete",
+   "rho_d": 0.3,
+   "distance": 14.0,
+   "n_mean": 29.333333333333332,
+   "n_by_yaw": [
+    20,
+    34,
+    34
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "brick",
+   "rho_d": 0.25,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "brick",
+   "rho_d": 0.25,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "brick",
+   "rho_d": 0.25,
+   "distance": 14.0,
+   "n_mean": 29.333333333333332,
+   "n_by_yaw": [
+    20,
+    34,
+    34
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "car_paint_black",
+   "rho_d": 0.05,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "car_paint_black",
+   "rho_d": 0.05,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": null,
+   "material": "car_paint_black",
+   "rho_d": 0.05,
+   "distance": 14.0,
+   "n_mean": 29.333333333333332,
+   "n_by_yaw": [
+    20,
+    34,
+    34
+   ],
+   "rmax_theory": 60.0
+  },
+  {
+   "visibility": 40,
+   "material": "white_paint",
+   "rho_d": 0.85,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 26.47958563984899
+  },
+  {
+   "visibility": 40,
+   "material": "white_paint",
+   "rho_d": 0.85,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 26.47958563984899
+  },
+  {
+   "visibility": 40,
+   "material": "white_paint",
+   "rho_d": 0.85,
+   "distance": 14.0,
+   "n_mean": 29.333333333333332,
+   "n_by_yaw": [
+    20,
+    34,
+    34
+   ],
+   "rmax_theory": 26.47958563984899
+  },
+  {
+   "visibility": 40,
+   "material": "wood",
+   "rho_d": 0.45,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 24.163856685000393
+  },
+  {
+   "visibility": 40,
+   "material": "wood",
+   "rho_d": 0.45,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 24.163856685000393
+  },
+  {
+   "visibility": 40,
+   "material": "wood",
+   "rho_d": 0.45,
+   "distance": 14.0,
+   "n_mean": 29.333333333333332,
+   "n_by_yaw": [
+    20,
+    34,
+    34
+   ],
+   "rmax_theory": 24.163856685000393
+  },
+  {
+   "visibility": 40,
+   "material": "concrete",
+   "rho_d": 0.3,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 22.720627776829495
+  },
+  {
+   "visibility": 40,
+   "material": "concrete",
+   "rho_d": 0.3,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 22.720627776829495
+  },
+  {
+   "visibility": 40,
+   "material": "concrete",
+   "rho_d": 0.3,
+   "distance": 14.0,
+   "n_mean": 29.333333333333332,
+   "n_by_yaw": [
+    20,
+    34,
+    34
+   ],
+   "rmax_theory": 22.720627776829495
+  },
+  {
+   "visibility": 40,
+   "material": "brick",
+   "rho_d": 0.25,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 22.080654286082584
+  },
+  {
+   "visibility": 40,
+   "material": "brick",
+   "rho_d": 0.25,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 22.080654286082584
+  },
+  {
+   "visibility": 40,
+   "material": "brick",
+   "rho_d": 0.25,
+   "distance": 14.0,
+   "n_mean": 29.333333333333332,
+   "n_by_yaw": [
+    20,
+    34,
+    34
+   ],
+   "rmax_theory": 22.080654286082584
+  },
+  {
+   "visibility": 40,
+   "material": "car_paint_black",
+   "rho_d": 0.05,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 16.70508759644576
+  },
+  {
+   "visibility": 40,
+   "material": "car_paint_black",
+   "rho_d": 0.05,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 16.70508759644576
+  },
+  {
+   "visibility": 40,
+   "material": "car_paint_black",
+   "rho_d": 0.05,
+   "distance": 14.0,
+   "n_mean": 28.333333333333332,
+   "n_by_yaw": [
+    20,
+    31,
+    34
+   ],
+   "rmax_theory": 16.70508759644576
+  },
+  {
+   "visibility": 20,
+   "material": "white_paint",
+   "rho_d": 0.85,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 15.860237162122587
+  },
+  {
+   "visibility": 20,
+   "material": "white_paint",
+   "rho_d": 0.85,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 15.860237162122587
+  },
+  {
+   "visibility": 20,
+   "material": "white_paint",
+   "rho_d": 0.85,
+   "distance": 14.0,
+   "n_mean": 28.333333333333332,
+   "n_by_yaw": [
+    20,
+    31,
+    34
+   ],
+   "rmax_theory": 15.860237162122587
+  },
+  {
+   "visibility": 20,
+   "material": "wood",
+   "rho_d": 0.45,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 14.64281041348547
+  },
+  {
+   "visibility": 20,
+   "material": "wood",
+   "rho_d": 0.45,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 14.64281041348547
+  },
+  {
+   "visibility": 20,
+   "material": "wood",
+   "rho_d": 0.45,
+   "distance": 14.0,
+   "n_mean": 22.666666666666668,
+   "n_by_yaw": [
+    20,
+    21,
+    27
+   ],
+   "rmax_theory": 14.64281041348547
+  },
+  {
+   "visibility": 20,
+   "material": "concrete",
+   "rho_d": 0.3,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 13.879901608934231
+  },
+  {
+   "visibility": 20,
+   "material": "concrete",
+   "rho_d": 0.3,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 13.879901608934231
+  },
+  {
+   "visibility": 20,
+   "material": "concrete",
+   "rho_d": 0.3,
+   "distance": 14.0,
+   "n_mean": 16.666666666666668,
+   "n_by_yaw": [
+    20,
+    17,
+    13
+   ],
+   "rmax_theory": 13.879901608934231
+  },
+  {
+   "visibility": 20,
+   "material": "brick",
+   "rho_d": 0.25,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 13.54043634595527
+  },
+  {
+   "visibility": 20,
+   "material": "brick",
+   "rho_d": 0.25,
+   "distance": 10.0,
+   "n_mean": 52.0,
+   "n_by_yaw": [
+    35,
+    58,
+    63
+   ],
+   "rmax_theory": 13.54043634595527
+  },
+  {
+   "visibility": 20,
+   "material": "brick",
+   "rho_d": 0.25,
+   "distance": 14.0,
+   "n_mean": 12.0,
+   "n_by_yaw": [
+    19,
+    9,
+    8
+   ],
+   "rmax_theory": 13.54043634595527
+  },
+  {
+   "visibility": 20,
+   "material": "car_paint_black",
+   "rho_d": 0.05,
+   "distance": 6.0,
+   "n_mean": 164.0,
+   "n_by_yaw": [
+    128,
+    169,
+    195
+   ],
+   "rmax_theory": 10.652663330967657
+  },
+  {
+   "visibility": 20,
+   "material": "car_paint_black",
+   "rho_d": 0.05,
+   "distance": 10.0,
+   "n_mean": 40.333333333333336,
+   "n_by_yaw": [
+    35,
+    39,
+    47
+   ],
+   "rmax_theory": 10.652663330967657
+  },
+  {
+   "visibility": 20,
+   "material": "car_paint_black",
+   "rho_d": 0.05,
+   "distance": 14.0,
+   "n_mean": 5.0,
+   "n_by_yaw": [
+    15,
+    0,
+    0
+   ],
+   "rmax_theory": 10.652663330967657
+  }
+ ]
+}
