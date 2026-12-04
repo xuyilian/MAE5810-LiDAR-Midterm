@@ -8,6 +8,12 @@ Arunkumar Venkatesan - av652@cornell.edu<br>
 Xuyi Lian - xl2339@cornell.edu<br>
 Apurva Singh - as4642@cornell.edu
 
+## Final project video
+
+<a href="final_project/outputs/explorer3d_fog.mp4"><img src="final_project/outputs/previews/explorer3d_fog.gif" width="100%" alt="3D replay: one quadcopter vs two collaborating at 18 m fog visibility"></a>
+
+<sub>3D replay at 18 m fog visibility: one quadcopter (left) against two collaborating (right). Click for the MP4.</sub>
+
 ## Read the report
 
 [Open the live visual report](https://xuyilian.github.io/MAE5810-LiDAR-Midterm/),

@@ -3,6 +3,12 @@
 MAE 5810 final project. Built on the midterm LiDAR model
 (https://github.com/xuyilian/MAE5810-LiDAR-Midterm, copied unchanged into `lidar_project/`).
 
+## Video
+
+<a href="outputs/explorer3d_fog.mp4"><img src="outputs/previews/explorer3d_fog.gif" width="100%" alt="3D replay: one quadcopter vs two collaborating at 18 m fog visibility"></a>
+
+<sub>3D replay at 18 m fog visibility: one quadcopter (left) against two collaborating (right). Click for the MP4.</sub>
+
 ## What is here
 
 | Path | Content |

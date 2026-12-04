@@ -12,7 +12,10 @@ from lidar_project import api
 ARENA = (56.0, 36.0)          # x, y extent [m]
 WALL_H = 6.0
 START = {"A": (3.0, 6.0, 0.0), "B": (3.0, 12.0, 0.0)}   # x, y, yaw
-DENSITY = {"sparse": (5, 4), "medium": (9, 8), "dense": (13, 12)}  # cuboids, distractors
+# cuboids, distractors. New levels are appended so the layouts of the original three stay unchanged
+# (the layout seed uses the level's position in this dict).
+DENSITY = {"sparse": (5, 4), "medium": (9, 8), "dense": (13, 12),
+           "very_sparse": (3, 2), "very_dense": (16, 15), "extreme": (19, 18)}
 CUBOID_MATERIALS = ["concrete", "wood", "white_paint", "brick", "car_paint_black"]
 
 

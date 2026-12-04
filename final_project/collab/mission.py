@@ -17,7 +17,7 @@ from lidar_project import api
 from . import detect, explore, metrics, world
 from .quad import ImuParams, QuadParams, Quadrotor, Wind, controller
 from .se3 import apply_T, euler_zyx, inv_T, make_T, rot_zyx
-from .sensor import ENVIRONMENTS, DroneLidar, drone_lidar_config, false_alarm_probability
+from .sensor import DroneLidar, drone_lidar_config, false_alarm_probability, resolve_environment
 from .slam import Backend, Frontend, fuse_maps
 
 ALTITUDE = {"A": 2.2, "B": 3.0}
@@ -53,7 +53,8 @@ def run_mission(mode="collab", density="medium", seed=1, env="clear", t_max=700.
     rng = np.random.default_rng(seed)
     objects = world.make_scene(density, seed)
     scene = world.build(objects)
-    cfg = drone_lidar_config(ENVIRONMENTS[env])
+    env, visibility = resolve_environment(env)          # named level, or any visibility in metres
+    cfg = drone_lidar_config(visibility)
     names = ["A"] if mode == "single" else ["A", "B"]
     b_err = np.array([rng.normal(0, 0.4), rng.normal(0, 0.4), rng.normal(0, np.radians(4.0))])
     robots = {n: Robot(n, seed, cfg, wind, None if n == "A" else b_err) for n in names}
@@ -201,7 +202,7 @@ def run_mission(mode="collab", density="medium", seed=1, env="clear", t_max=700.
 
     gt_pts, gt_ids = world.surface_samples(objects)
     truth = world.cuboid_truth(objects)
-    res = dict(mode=mode, density=density, seed=seed, env=env, visibility_m=ENVIRONMENTS[env],
+    res = dict(mode=mode, density=density, seed=seed, env=env, visibility_m=visibility,
                extinction=cfg.extinction_per_m, p_false_alarm=false_alarm_probability(cfg, robots["A"].lidar.fog),
                n_robots=len(names), t_done=t_done, t_end=t_end, completed=t_done is not None,
                coverage_final=float(cov_v[-1]), wall_s=None, inspect=inspect,

@@ -26,6 +26,24 @@ ENVIRONMENTS = {              # name -> meteorological visibility [m] (None = cl
     "clear": None, "light_fog": 100.0, "moderate_fog": 50.0, "dense_fog": 25.0}
 
 
+def resolve_environment(env):
+    """Environment name or numeric visibility [m] -> (name, visibility or None for clear air).
+
+    Named levels are in ENVIRONMENTS; any other fog density is given as a number (40)
+    or as its name ("fog_40m"), so missions can be run on a continuous fog scale.
+    """
+    if isinstance(env, str):
+        if env in ENVIRONMENTS:
+            return env, ENVIRONMENTS[env]
+        if env.startswith("fog_") and env.endswith("m"):
+            return env, float(env[4:-1])
+        raise KeyError(f"unknown environment {env!r}")
+    V = float(env)
+    if V <= 0:
+        raise ValueError("visibility must be positive")
+    return f"fog_{V:g}m", V
+
+
 def extinction_from_visibility(visibility_m):
     """Koschmieder: alpha = ln(1/0.02) / V = 3.912 / V."""
     return CLEAR_EXTINCTION if visibility_m is None else 3.912 / float(visibility_m)

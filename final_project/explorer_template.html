@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fog and Obstacle Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lab instrument for an engineering report, dense and exact
+   IDEA a mission-replay console: one condition knob (fog or clutter), two flights replayed side by side
+   PICTURE two 3D arenas (orbitable, synced cameras): walls, LiDAR point cloud growing at true height, quadcopters at altitude, fog thickening with the knob
+   COLOUR deep sea ground, sky blue for the collaborative pair, slate for the single robot, signal pink marks the chosen level
+   TYPE Hanken Grotesk 300 large titles + Hanken Grotesk text
+   LAYOUT laptop: title and level figures across the top, controls row, two maps side by side, then results table beside charts; phone: stacked */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2d4d;--line:#24476d;--ink:#ffffff;--ink2:#a9c1da;--sky:#8fd3ff;--slate:#8a9bb0;--pink:#ff5c8a;--green:#2ee59d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(30px,3.4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-weight:600;font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+.lede{font-size:17px;color:var(--ink2);max-width:62ch;margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.figs div{background:var(--bg);padding:10px 12px}
+.figs span{display:block;font-size:13px;color:var(--ink2)}
+.figs strong{font-size:24px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:22px;padding:14px 16px;background:var(--bg2);border:1px solid var(--line)}
+.tabs{display:flex;border:1px solid var(--line)}
+.tabs button{background:none;border:0;color:var(--ink2);font:inherit;font-size:15px;padding:10px 16px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--sky);color:#06213b;font-weight:600}
+.tabs button:hover:not([aria-pressed=true]){color:var(--ink)}
+.lev{flex:1 1 320px;display:grid;gap:4px}
+.lev label{font-size:13px;color:var(--ink2)}
+.lev output{color:var(--pink);font-weight:600;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--pink);height:28px;cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.ticks span{cursor:pointer;white-space:nowrap}
+.play{display:flex;align-items:center;gap:10px;flex:1 1 300px}
+.play button{width:44px;height:44px;border-radius:50%;border:1px solid var(--sky);background:none;color:var(--sky);font-size:16px;cursor:pointer}
+.play button:hover{background:var(--sky);color:#06213b}
+.play input{flex:1}
+.play .clock{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap;width:5.5em;text-align:right}
+select{background:var(--bg);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:15px;padding:8px;min-height:44px}
+.maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.panel{background:var(--bg2);border:1px solid var(--line);padding:12px}
+.panel header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.panel h3{margin:0;font-size:17px;font-weight:600}
+.panel .st{font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.panel .st b{color:var(--ink)}
+.cv{position:relative;aspect-ratio:3/2;width:100%;background:#06182c}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.cv canvas:active{cursor:grabbing}
+.cv .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:15px;padding:16px;text-align:center}
+.view{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.view .tabs button{padding:8px 14px;min-height:40px}
+.hint{font-size:13px;color:var(--ink2)}
+.rec .play,.rec .view,.rec #tip{display:none}
+.bar{height:6px;background:var(--line);margin-top:8px}
+.bar i{display:block;height:100%;background:var(--sky)}
+.panel.single .bar i{background:var(--slate)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink2);margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--ink2);font-weight:400}
+td.win{color:var(--sky);font-weight:600}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.chart{background:var(--bg2);border:1px solid var(--line);padding:10px 10px 4px}
+.chart h4{margin:0 0 2px;font-size:14px;font-weight:600}
+.chart .fig{position:relative;height:150px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--ink2)}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--ink2);margin-bottom:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:4px}
+#tip{position:fixed;pointer-events:none;background:#06182c;border:1px solid var(--line);padding:6px 9px;font-size:13px;display:none;z-index:5;white-space:nowrap}
+code{background:var(--bg2);border:1px solid var(--line);padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
+.note{color:var(--ink2);font-size:14px;max-width:80ch}
+@media(max-width:900px){.top,.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.maps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="title">Fog and obstacle explorer</h1>
+      <p class="lede" id="lede">Two collaborative LiDAR quadcopters against one, replayed at each condition level.</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+
+  <div class="controls">
+    <div class="tabs" id="tabs" role="group" aria-label="Scenario"></div>
+    <div class="lev">
+      <label for="level"><span id="levname">Level</span>: <output id="levout"></output></label>
+      <input type="range" id="level" min="0" max="1" step="1" value="0">
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <div class="play">
+      <button id="pp" aria-label="Play or pause">&#9654;</button>
+      <input type="range" id="time" min="0" max="100" step="0.5" value="0" aria-label="Mission time">
+      <span class="clock" id="clock">0 s</span>
+      <select id="speed" aria-label="Playback speed">
+        <option value="10">10×</option><option value="20" selected>20×</option><option value="40">40×</option>
+      </select>
+    </div>
+    <div class="view">
+      <div class="tabs" id="views" role="group" aria-label="Camera">
+        <button data-v="3d" aria-pressed="true">3D</button><button data-v="top" aria-pressed="false">Top</button><button data-v="low" aria-pressed="false">Low</button>
+      </div>
+      <span class="hint">Drag to orbit, scroll or pinch to zoom; both views move together</span>
+    </div>
+  </div>
+
+  <div class="maps">
+    <div class="panel single"><header><h3>One quadcopter</h3><span class="st" id="st-single"></span></header>
+      <div class="cv"><canvas id="cv-single"></canvas></div><div class="bar"><i id="bar-single"></i></div></div>
+    <div class="panel collab"><header><h3>Two quadcopters, collaborative</h3><span class="st" id="st-collab"></span></header>
+      <div class="cv"><canvas id="cv-collab"></canvas></div><div class="bar"><i id="bar-collab"></i></div></div>
+  </div>
+  <div class="key">
+    <span>floor: <i style="background:#dce8f3"></i>free <i style="background:#163a63;border:1px solid #2c5884"></i>unknown <i style="background:#03101f;border:1px solid #2c5884"></i>occupied</span>
+    <span><i style="background:#ff5c8a"></i>quadcopter A and its LiDAR points (brighter = higher)</span><span><i style="background:#f6a623"></i>quadcopter B</span>
+    <span><i style="background:rgba(143,211,255,.25);border:1px solid #8fd3ff"></i>ground-truth objects (ghosted)</span>
+    <span><i style="background:none;border:2px solid #ffffff;border-radius:50%"></i>fog-limited LiDAR reach (20 % target)</span>
+    <span><i style="background:none;border:2px solid #2ee59d"></i>detected cuboid</span><span>bar: share of area mapped</span>
+  </div>
+</div></div>
+
+<div class="band" style="background:#081f37"><div class="wrap res">
+  <div>
+    <h2 id="tabtitle">Results at this level</h2>
+    <div class="scroll"><table><thead><tr><th>Metric</th><th>Single</th><th>Collab</th></tr></thead><tbody id="tbody"></tbody></table></div>
+    <p class="note" id="nseeds"></p>
+  </div>
+  <div>
+    <h2 id="charttitle">Every level</h2>
+    <div class="legend"><span><i style="background:var(--slate)"></i>one quadcopter</span><span><i style="background:var(--sky)"></i>two, collaborative</span><span>dots: individual seeds; pink band: selected level (click a column to select)</span></div>
+    <div class="charts" id="charts"></div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>Run another level</h2>
+  <p class="note">Missions are simulated in Python and replayed here. Any visibility or obstacle level can be added, then this page rebuilt:
+  <code>python scenarios.py custom --visibility 40</code>, <code>python scenarios.py custom --density extreme</code>, then <code>python make_scenario_media.py</code>.
+  Fog levels use the medium obstacle layout; obstacle levels use clear air; robot, sensor, wind, controller and planner are unchanged between levels.</p>
+</div></div>
+<div id="tip"></div>
+
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>/*__THREE__*/</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const SC = {fog:'Fog level', obstacles:'Obstacles', custom:'Custom'};
+const LEV = {fog:'Visibility', obstacles:'Obstacle level', custom:'Run'};
+const MODES = ['single','collab'];
+const RCOL = {A:'#ff5c8a', B:'#f6a623'};
+const MCOL = {single:'#8a9bb0', collab:'#8fd3ff'};
+const CHART_KEYS = ['t_end','t95','map.completeness','map.completeness_objects','map.rmse','ate_rmse','detection.recall','detection.iou','false_rate_raw','returns_per_scan'];
+const S = {sc:'fog', li:0, t:0, playing:false, speed:20, last:0};
+const cache = new Map();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+const metric = k => D.metrics.find(m => m.key === k);
+const digits = (x, m) => m.unit === '%' || m.unit === 'cm' ? 1 : (m.unit === 's' || m.unit === 'm' || Number.isInteger(x) || Math.abs(x) >= 10 ? 0 : 2);
+const fmt = (v, m) => v == null || !isFinite(v) ? '–' : (v * m.scale).toFixed(digits(v * m.scale, m)) + (m.unit ? (m.unit === '%' ? ' %' : ' ' + m.unit) : '');
+const mean = a => { const f = a.filter(v => v != null && isFinite(v)); return f.length ? f.reduce((x, y) => x + y, 0) / f.length : null; };
+const levels = () => D.scenarios[S.sc];
+const lev = () => levels()[S.li];
+const runsOf = (L, mode) => L.runs.filter(r => r.mode === mode);
+const avg = (L, mode, key) => mean(runsOf(L, mode).map(r => r.m[key]));
+
+function decoded(L, mode) {
+  const key = S.sc + '|' + L.id + '|' + mode;
+  if (cache.has(key)) return cache.get(key);
+  const pb = L.play[mode]; if (!pb) return null;
+  const [ny, nx] = pb.grid_shape, cls = new Uint8Array(nx * ny).fill(1), snaps = [];
+  for (const g of pb.grid) { if (g) { const v = new Uint16Array(b64(g)); for (const x of v) cls[x >> 2] = x & 3; } snaps.push(cls.slice()); }
+  const pts = {};
+  for (const n in pb.points) { const p = pb.points[n]; pts[n] = p.xyz ? {xyz:new Int16Array(b64(p.xyz)), t:new Uint16Array(b64(p.t))} : {xyz:new Int16Array(0), t:new Uint16Array(0)}; }
+  const run = L.runs.find(r => r.mode === mode && r.seed === 1);
+  const d = {pb, snaps, pts, run, nx, ny, times: pb.frames.map(f => f.t)};
+  cache.set(key, d); if (cache.size > 8) cache.delete(cache.keys().next().value);
+  return d;
+}
+
+// ---------------------------------------------------------------- 3D view (three.js, z up, metres)
+const T3 = window.THREE;
+const CAM = {az: -2.05, el: 0.62, dist: 58, tx: 28, ty: 18};
+const VIEWS = {'3d': {az: -2.05, el: 0.62, dist: 58}, top: {az: -Math.PI / 2, el: 1.5607, dist: 66}, low: {az: -1.75, el: 0.2, dist: 44}};
+const FLOOR = [[220,232,243],[22,58,99],[3,16,31]];
+const P3 = {};
+const col = h => new T3.Color(h);
+function disposeTree(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) [].concat(c.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); }
+function initPanel(mode) {
+  const cv = $('cv-' + mode);
+  let renderer;
+  try { renderer = new T3.WebGLRenderer({canvas: cv, antialias: true}); }
+  catch (e) { cv.insertAdjacentHTML('afterend', '<div class="msg">This browser cannot show the 3D view (WebGL is off).</div>'); return null; }
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap;
+  const camera = new T3.PerspectiveCamera(40, 1.5, 0.5, 400); camera.up.set(0, 0, 1);
+  const P = {mode, cv, renderer, camera, scene: null, key: null};
+  let drag = null; const pointers = new Map();
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; });
+  cv.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pointers.size === 2) { const [p, q] = [...pointers.values()], other = [...pointers.entries()].find(([k]) => k !== e.pointerId)[1];
+      const d0 = Math.hypot(prev[0] - other[0], prev[1] - other[1]), d1 = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d0 > 0) zoom(d0 / d1); return; }
+    CAM.az -= (e.clientX - prev[0]) * 0.006; CAM.el = Math.min(1.5607, Math.max(0.06, CAM.el + (e.clientY - prev[1]) * 0.005));
+    markView(null); renderAll();
+  });
+  const up = e => { pointers.delete(e.pointerId); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, {passive: false});
+  return P;
+}
+function zoom(f) { CAM.dist = Math.min(140, Math.max(12, CAM.dist * f)); renderAll(); }
+function markView(v) { for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.v === v); }
+function setView(v) { Object.assign(CAM, VIEWS[v]); markView(v); renderAll(); }
+
+function boxMesh(c, s, yaw, mat) { const m = new T3.Mesh(new T3.BoxGeometry(s[0], s[1], s[2]), mat); m.position.set(c[0], c[1], c[2]); m.rotation.z = yaw; return m; }
+function edges(mesh, color, opacity) { const e = new T3.LineSegments(new T3.EdgesGeometry(mesh.geometry), new T3.LineBasicMaterial({color, transparent: opacity < 1, opacity})); e.position.copy(mesh.position); e.rotation.copy(mesh.rotation); return e; }
+function quad(color) {
+  const g = new T3.Group(), body = new T3.MeshLambertMaterial({color}), dark = new T3.MeshLambertMaterial({color: 0x0b1730});
+  const hub = new T3.Mesh(new T3.BoxGeometry(0.55, 0.55, 0.16), body); hub.castShadow = true; g.add(hub);
+  g.rotors = [];
+  for (let k = 0; k < 4; k++) {
+    const a = Math.PI / 4 + k * Math.PI / 2, arm = new T3.Mesh(new T3.BoxGeometry(1.15, 0.09, 0.06), dark);
+    arm.position.set(0.5 * Math.cos(a), 0.5 * Math.sin(a), 0.02); arm.rotation.z = a; arm.castShadow = true; g.add(arm);
+    const rotor = new T3.Mesh(new T3.CylinderGeometry(0.36, 0.36, 0.03, 20), new T3.MeshLambertMaterial({color, transparent: true, opacity: 0.55}));
+    rotor.rotation.x = Math.PI / 2; rotor.position.set(0.95 * Math.cos(a), 0.95 * Math.sin(a), 0.1); rotor.castShadow = true; g.add(rotor); g.rotors.push(rotor);
+    const blade = new T3.Mesh(new T3.BoxGeometry(0.7, 0.06, 0.02), dark); blade.position.copy(rotor.position); blade.position.z += 0.03; g.add(blade); g.rotors.push(blade);
+  }
+  g.scale.setScalar(1.5);
+  return g;
+}
+
+function buildScene(P, d) {
+  if (P.scene) disposeTree(P.scene);
+  const scene = new T3.Scene(), V = d.run.visibility_m, fogAlpha = Math.max(0, d.run.extinction - 2e-4);
+  const sky = V == null ? col('#06182c') : col('#06182c').lerp(col('#a8bccf'), Math.min(0.85, 0.25 + 4 / V));
+  scene.background = sky;
+  if (V != null) scene.fog = new T3.FogExp2(sky.getHex(), Math.min(0.03, 0.09 * fogAlpha));
+  scene.add(new T3.HemisphereLight(0xdfefff, 0x1a2a40, 0.75));
+  const sun = new T3.DirectionalLight(0xffffff, 0.75); sun.position.set(8, -14, 40); sun.target.position.set(28, 18, 0);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -40, right: 40, top: 40, bottom: -40, near: 5, far: 90}); sun.shadow.bias = -0.0005;
+  scene.add(sun, sun.target);
+  // floor: live occupancy grid as a texture
+  const tex = new T3.DataTexture(new Uint8Array(d.nx * d.ny * 4), d.nx, d.ny, T3.RGBAFormat);
+  tex.magFilter = T3.NearestFilter; tex.minFilter = T3.NearestFilter;
+  const floor = new T3.Mesh(new T3.PlaneGeometry(60, 40), new T3.MeshLambertMaterial({map: tex}));
+  floor.position.set(28, 18, 0); floor.receiveShadow = true; scene.add(floor);
+  // structure (walls) and ground-truth objects
+  const wallMat = new T3.MeshLambertMaterial({color: 0x8fa9c4, transparent: true, opacity: 0.32, depthWrite: false});
+  for (const w of D.walls) { const m = boxMesh(w.c, w.s, w.yaw, wallMat); m.castShadow = true; scene.add(m, edges(m, 0x9fc3e6, 0.45)); }
+  const ghost = new T3.MeshLambertMaterial({color: 0x8fd3ff, transparent: true, opacity: 0.16, depthWrite: false});
+  for (const o of d.pb.objects) {
+    let m;
+    if (o.k === 'box') m = boxMesh(o.c, o.s, o.yaw, ghost);
+    else if (o.k === 'circle') { m = new T3.Mesh(new T3.CylinderGeometry(o.r, o.r, o.h, 24), ghost); m.rotation.x = Math.PI / 2; m.position.set(o.c[0], o.c[1], o.c[2] + o.h / 2); }
+    else { m = new T3.Mesh(new T3.SphereGeometry(o.r, 20, 14), ghost); m.position.set(o.c[0], o.c[1], o.c[2]); }
+    m.castShadow = true; scene.add(m);
+    if (o.k === 'box') scene.add(edges(m, 0x8fd3ff, 0.55));
+  }
+  // LiDAR map point clouds, coloured by robot and shaded by height
+  const robots = Object.keys(d.pts), R = {};
+  for (const n of robots) {
+    const {xyz} = d.pts[n], N = xyz.length / 3, pos = new Float32Array(N * 3), cc = new Float32Array(N * 3), base = col(RCOL[n]);
+    for (let k = 0; k < N; k++) { const z = xyz[3*k+2] / 10, f = 0.45 + 0.55 * Math.min(1, z / 3.5);
+      pos[3*k] = xyz[3*k] / 10; pos[3*k+1] = xyz[3*k+1] / 10; pos[3*k+2] = z; cc[3*k] = base.r * f; cc[3*k+1] = base.g * f; cc[3*k+2] = base.b * f; }
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setAttribute('color', new T3.BufferAttribute(cc, 3)); g.setDrawRange(0, 0);
+    const cloud = new T3.Points(g, new T3.PointsMaterial({size: 0.2, vertexColors: true}));
+    const fr = d.pb.frames, tp = new Float32Array(fr.length * 3); fr.forEach((f, k) => { tp.set(f.p[n], 3 * k); });
+    const tg = new T3.BufferGeometry(); tg.setAttribute('position', new T3.BufferAttribute(tp, 3)); tg.setDrawRange(0, 0);
+    const trail = new T3.Line(tg, new T3.LineBasicMaterial({color: RCOL[n]}));
+    const drone = quad(RCOL[n]);
+    const drop = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(), new T3.Vector3()]), new T3.LineDashedMaterial({color: 0xffffff, dashSize: 0.25, gapSize: 0.2, transparent: true, opacity: 0.8}));
+    const reach = new T3.Mesh(new T3.SphereGeometry(1, 40, 24), new T3.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.06, depthWrite: false}));
+    const ring = new T3.Mesh(new T3.RingGeometry(0.985, 1, 96), new T3.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.7, side: T3.DoubleSide}));
+    reach.visible = ring.visible = V != null; reach.scale.setScalar(d.run.r_eff); ring.scale.setScalar(d.run.r_eff);
+    const goal = new T3.Mesh(new T3.OctahedronGeometry(0.45), new T3.MeshLambertMaterial({color: 0xffe066, emissive: 0x554400}));
+    scene.add(cloud, trail, drone, drop, reach, ring, goal);
+    R[n] = {cloud, trail, drone, drop, reach, ring, goal};
+  }
+  const dets = new T3.Group();
+  for (const b of d.pb.dets) { const m = boxMesh(b.c, b.s, b.yaw, new T3.MeshBasicMaterial({color: 0x2ee59d, transparent: true, opacity: 0.18, depthWrite: false})); dets.add(m, edges(m, 0x2ee59d, 1)); }
+  dets.visible = false; scene.add(dets);
+  Object.assign(P, {scene, tex, R, dets, fi: -1});
+}
+
+function drawMap(mode) {
+  const P = P3[mode], L = lev(), d = decoded(L, mode);
+  if (!P) return;
+  if (!d) { $('st-' + mode).textContent = 'no replay at this level'; return; }
+  const key = S.sc + '|' + L.id;
+  if (P.key !== key) { buildScene(P, d); P.key = key; }
+  const fr = d.pb.frames, tEnd = fr[fr.length - 1].t, t = Math.min(S.t, tEnd), done = S.t > tEnd;
+  let i = 0; while (i + 1 < d.times.length && d.times[i + 1] <= t) i++;
+  if (P.fi !== i) {
+    const cls = d.snaps[i], px = P.tex.image.data;
+    for (let k = 0; k < cls.length; k++) { const c = FLOOR[cls[k]]; px[4*k] = c[0]; px[4*k+1] = c[1]; px[4*k+2] = c[2]; px[4*k+3] = 255; }
+    P.tex.needsUpdate = true; P.fi = i;
+  }
+  for (const n in P.R) {
+    const o = P.R[n], tt = d.pts[n].t, g = fr[i].g[n], q = fr[Math.min(i + 1, fr.length - 1)].p[n], p0 = fr[i].p[n];
+    const w = i + 1 < fr.length ? Math.min(1, Math.max(0, (t - fr[i].t) / (fr[i + 1].t - fr[i].t))) : 0;
+    const p = [0, 1, 2].map(k => p0[k] + w * (q[k] - p0[k]));          // glide between 2 s log samples
+    let lo = 0, hi = tt.length; while (lo < hi) { const m = (lo + hi) >> 1; if (tt[m] / 2 <= t) lo = m + 1; else hi = m; }
+    o.cloud.geometry.setDrawRange(0, lo);
+    o.trail.geometry.setDrawRange(0, i + 1);
+    o.drone.position.set(p[0], p[1], p[2]);
+    if ((S.playing || S.rec) && !done) for (const r of o.drone.rotors) r.rotation.y += 0.9;
+    o.drop.geometry.setFromPoints([new T3.Vector3(p[0], p[1], p[2]), new T3.Vector3(p[0], p[1], 0.02)]); o.drop.computeLineDistances();
+    o.reach.position.set(p[0], p[1], p[2]); o.ring.position.set(p[0], p[1], 0.03);
+    o.reach.visible = o.ring.visible = d.run.visibility_m != null && !done;
+    o.goal.visible = !!g && !done; if (g) { o.goal.position.set(g[0], g[1], 0.6); o.goal.rotation.z = t * 0.8; }
+  }
+  P.dets.visible = done;
+  render(P);
+  const cc = d.run.coverage_curve, cov = interp(t, cc[0], cc[1]), m = d.run.m;
+  $('bar-' + mode).style.width = (100 * cov).toFixed(1) + '%';
+  $('st-' + mode).innerHTML = done
+    ? `done at <b>${tEnd.toFixed(0)} s</b> · <b>${Math.round(m['detection.recall'] * d.run.n_truth)}/${d.run.n_truth}</b> cuboids · map <b>${(100 * m['map.completeness']).toFixed(1)} %</b>`
+    : `t = <b>${t.toFixed(0)} s</b> · area mapped <b>${(100 * cov).toFixed(0)} %</b>`;
+}
+function render(P) {
+  const W = P.cv.clientWidth, H = P.cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  if (!W || !P.scene) return;
+  P.renderer.setPixelRatio(dpr); P.renderer.setSize(W, H, false);
+  const c = P.camera; c.aspect = W / H; c.updateProjectionMatrix();
+  c.position.set(CAM.tx + CAM.dist * Math.cos(CAM.el) * Math.cos(CAM.az), CAM.ty + CAM.dist * Math.cos(CAM.el) * Math.sin(CAM.az), CAM.dist * Math.sin(CAM.el));
+  c.lookAt(CAM.tx, CAM.ty, 0);
+  P.renderer.render(P.scene, c);
+}
+function renderAll() { for (const m of MODES) if (P3[m] && P3[m].scene) render(P3[m]); }
+function interp(t, xs, ys) { if (!xs.length) return 0; if (t <= xs[0]) return ys[0]; for (let k = 1; k < xs.length; k++) if (xs[k] >= t) return ys[k-1] + (ys[k] - ys[k-1]) * (t - xs[k-1]) / (xs[k] - xs[k-1]); return ys[ys.length - 1]; }
+
+function tEndMax() { const L = lev(); return Math.max(...MODES.map(m => L.play[m] ? L.play[m].frames.at(-1).t : 0)) + 4; }
+
+function setScenario(sc) {
+  S.sc = sc; S.li = 0; S.t = 0;
+  for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.sc === sc);
+  const lv = levels();
+  $('level').max = lv.length - 1; $('levname').textContent = LEV[sc];
+  $('ticks').innerHTML = lv.map((L, k) => `<span data-k="${k}">${esc(L.label.split(' (')[0])}</span>`).join('');
+  if (sc === 'fog') { const k = lv.findIndex(L => L.id === 'fog_25m'); if (k >= 0) S.li = k; }
+  headline(); charts(); setLevel(S.li);
+}
+function setLevel(k) {
+  S.li = +k; $('level').value = S.li; S.t = Math.min(S.t, tEndMax());
+  const L = lev(); $('levout').textContent = L.label;
+  $('time').max = tEndMax();
+  const r = L.runs[0], ext = r.extinction;
+  $('figs').innerHTML = [
+    ['LiDAR range, 20 % target', r.r_eff.toFixed(1) + ' m'],
+    ['Extinction α', ext < 1e-3 ? '≈ 0' : ext.toFixed(3) + ' /m'],
+    ['Two-way loss at 10 m', (100 * (1 - Math.exp(-2 * ext * 10))).toFixed(0) + ' %'],
+    ['Cuboids, distractors', r.n_cuboids + ', ' + r.n_distractors]].map(([a, b]) => `<div><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
+  table(); highlight(); frame();
+}
+function headline() {
+  const lv = levels(), a = lv[0], z = lv[lv.length - 1], m = k => metric(k);
+  if (S.sc === 'fog') {
+    const ok = L => (avg(L, 'collab', 'detection.recall') ?? 0) >= 0.99 && (avg(L, 'single', 'detection.recall') ?? 0) >= 0.99;
+    let g = ok(lv[0]) ? 0 : -1; while (g >= 0 && g + 1 < lv.length && ok(lv[g + 1])) g++;
+    const last = lv[Math.max(g, 0)], bad = g >= 0 ? lv[g + 1] : null, tm = m('t_end');
+    if (g < 0) { $('title').textContent = 'Fog shrinks the LiDAR’s reach'; $('lede').innerHTML = `From ${esc(a.label)} to ${esc(z.label)} visibility the usable range falls from <b>${a.runs[0].r_eff.toFixed(0)} m</b> to <b>${z.runs[0].r_eff.toFixed(0)} m</b>.`; return; }
+    $('title').textContent = bad ? `Fog shrinks the LiDAR’s reach; mapping holds down to ${last.label} visibility` : 'Fog shrinks the LiDAR’s reach; every level still maps the arena';
+    $('lede').innerHTML = `From ${esc(a.label)} to ${esc(z.label)} visibility the usable range falls from <b>${a.runs[0].r_eff.toFixed(0)} m</b> to <b>${z.runs[0].r_eff.toFixed(0)} m</b>. Down to ${esc(last.label)} both setups find every cuboid, and the collaborative pair finishes in <b>${fmt(avg(last,'collab','t_end'), tm)}</b> against <b>${fmt(avg(last,'single','t_end'), tm)}</b> for one quadcopter.` +
+      (bad ? ` At ${esc(bad.label)} scan matching loses its grip: position error grows to <b>${fmt(avg(bad,'collab','ate_rmse'), m('ate_rmse'))}</b> and only <b>${fmt(avg(bad,'collab','detection.recall'), m('detection.recall'))}</b> of the cuboids are found.` : '');
+  } else if (S.sc === 'obstacles') {
+    $('title').textContent = 'More obstacles, longer missions; two quadcopters absorb the clutter';
+    $('lede').innerHTML = `From ${a.runs[0].n_cuboids} to ${z.runs[0].n_cuboids} cuboid targets (clear air), the collaborative mission time goes from <b>${fmt(avg(a,'collab','t_end'), m('t_end'))}</b> to <b>${fmt(avg(z,'collab','t_end'), m('t_end'))}</b>; one quadcopter needs <b>${fmt(avg(a,'single','t_end'), m('t_end'))}</b> to <b>${fmt(avg(z,'single','t_end'), m('t_end'))}</b>. Recall at the densest level: ${fmt(avg(z,'collab','detection.recall'), m('detection.recall'))} collaborative, ${fmt(avg(z,'single','detection.recall'), m('detection.recall'))} single.`;
+  } else { $('title').textContent = 'Custom fog and obstacle combinations'; $('lede').textContent = 'Runs added with scenarios.py custom that combine fog with a non-medium obstacle layout.'; }
+}
+function table() {
+  const L = lev();
+  $('tbody').innerHTML = D.metrics.map(m => {
+    const v = MODES.map(md => avg(L, md, m.key)), ok = v.every(x => x != null);
+    const best = ok && v[0] !== v[1] ? ((m.better === 'low') === (v[0] < v[1]) ? 0 : 1) : -1;
+    return `<tr><td>${esc(m.label)}</td>${v.map((x, k) => `<td class="${k === best ? 'win' : ''}">${fmt(x, m)}</td>`).join('')}</tr>`;
+  }).join('');
+  const n = MODES.map(md => runsOf(L, md).length);
+  $('tabtitle').textContent = 'Results at ' + L.label + (S.sc === 'fog' ? ' visibility' : '');
+  $('nseeds').textContent = `Mean over ${n[0]} single and ${n[1]} collaborative missions (seeds change layout, noise and wind). Replay shows seed 1. Blue marks the better mode.`;
+}
+function charts() {
+  const lv = levels();
+  $('charttitle').textContent = S.sc === 'fog' ? 'Every fog level' : S.sc === 'obstacles' ? 'Every obstacle level' : 'Every custom run';
+  $('charts').innerHTML = CHART_KEYS.map(k => `<div class="chart"><h4>${esc(metric(k).label)}${metric(k).unit ? ' (' + esc(metric(k).unit) + ')' : ''}</h4><div class="fig" data-k="${k}"><svg></svg></div></div>`).join('');
+  for (const f of document.querySelectorAll('.chart .fig')) drawChart(f);
+}
+function drawChart(f) {
+  const m = metric(f.dataset.k), lv = levels(), W = f.clientWidth, H = f.clientHeight, ml = 40, mr = 8, mt = 8, mb = 24, ip = 18;
+  const vals = lv.flatMap(L => L.runs.map(r => r.m[m.key])).filter(v => v != null && isFinite(v)).map(v => v * m.scale);
+  let lo = Math.min(...vals), hi = Math.max(...vals); if (!vals.length) { lo = 0; hi = 1; }
+  if (m.unit === '%' && hi <= 100 && lo > 50) hi = Math.max(hi, 100);
+  if (lo > 0 && lo < 0.35 * hi) lo = 0; const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+  const n = lv.length, X = k => ml + ip + (n > 1 ? k * (W - ml - mr - 2 * ip) / (n - 1) : (W - ml - mr - 2 * ip) / 2), Y = v => mt + (hi - v) * (H - mt - mb) / (hi - lo);
+  const step = n > 1 ? (W - ml - mr - 2 * ip) / (n - 1) : W - ml - mr, bw = Math.min(Math.max(step * 0.7, 14), 34);
+  let s = `<rect class="hl" y="${mt}" height="${H - mt - mb}" width="${bw}" fill="#ff5c8a" opacity=".22"/>`;
+  for (const v of [lo + pad, (lo + hi) / 2, hi - pad]) s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#24476d"/><text x="${ml - 5}" y="${Y(v) + 4}" text-anchor="end">${Math.abs(v) >= 100 ? v.toFixed(0) : v.toPrecision(2)}</text>`;
+  const lab = lv.map(L => L.label.split(' (')[0]), every = W < 300 && n > 5 ? 2 : 1;
+  lab.forEach((l, k) => { if (k % every === 0 || k === n - 1) s += `<text x="${X(k)}" y="${H - 6}" text-anchor="middle">${esc(l.replace('clear air', 'clear').replace('very ', 'v.'))}</text>`; });
+  for (const md of MODES) {
+    const pts = lv.map((L, k) => [k, avg(L, md, m.key)]).filter(p => p[1] != null);
+    lv.forEach((L, k) => runsOf(L, md).forEach(r => { if (r.m[m.key] != null) s += `<circle cx="${X(k)}" cy="${Y(r.m[m.key] * m.scale)}" r="2.5" fill="${MCOL[md]}" opacity=".35"/>`; }));
+    s += `<polyline fill="none" stroke="${MCOL[md]}" stroke-width="2" points="${pts.map(p => X(p[0]) + ',' + Y(p[1] * m.scale)).join(' ')}"/>`;
+    pts.forEach(p => s += `<circle cx="${X(p[0])}" cy="${Y(p[1] * m.scale)}" r="4" fill="${MCOL[md]}" stroke="#0e2d4d" stroke-width="2"/>`);
+  }
+  lv.forEach((L, k) => s += `<rect class="hit" data-k="${k}" x="${X(k) - step / 2}" y="0" width="${step}" height="${H}" fill="transparent" style="cursor:pointer"/>`);
+  f.querySelector('svg').innerHTML = s; f._X = X; f._bw = bw;
+  highlightOne(f);
+}
+function highlightOne(f) { const r = f.querySelector('.hl'); if (r && f._X) r.setAttribute('x', f._X(S.li) - f._bw / 2); }
+function highlight() { for (const f of document.querySelectorAll('.chart .fig')) highlightOne(f); }
+
+function frame() { drawMap('single'); drawMap('collab'); $('time').value = S.t; $('clock').textContent = S.t.toFixed(0) + ' s'; }
+function loop(ts) {
+  if (S.playing) { const dt = S.last ? (ts - S.last) / 1000 : 0; S.t += dt * S.speed;
+    if (S.t >= tEndMax()) { S.t = tEndMax(); S.playing = false; $('pp').innerHTML = '&#9654;'; } frame(); }
+  S.last = ts; requestAnimationFrame(loop);
+}
+
+// hook used by record_explorer_video.py to step the replay frame by frame
+window.explorerAPI = {
+  start() { S.rec = true; S.playing = false; document.body.classList.add('rec'); },
+  scenario(sc) { setScenario(sc); }, level(k) { S.t = 0; setLevel(k); },
+  seek(t) { S.t = t; frame(); }, cam(o) { Object.assign(CAM, o); renderAll(); }, camState: () => ({...CAM}),
+  info: () => ({sc: S.sc, li: S.li, n: levels().length, tEnd: tEndMax(), labels: levels().map(L => L.label), scenarios: Object.keys(D.scenarios)})
+};
+if (T3) for (const m of MODES) P3[m] = initPanel(m);
+else for (const m of MODES) $('cv-' + m).insertAdjacentHTML('afterend', '<div class="msg">The 3D library did not load.</div>');
+$('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+$('tabs').innerHTML = Object.keys(D.scenarios).map(k => `<button data-sc="${k}" aria-pressed="false">${SC[k] || esc(k)}</button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setScenario(b.dataset.sc); });
+$('level').addEventListener('input', e => setLevel(e.target.value));
+$('ticks').addEventListener('click', e => { const s = e.target.closest('span'); if (s) setLevel(s.dataset.k); });
+$('time').addEventListener('input', e => { S.t = +e.target.value; frame(); });
+$('speed').addEventListener('change', e => S.speed = +e.target.value);
+$('pp').addEventListener('click', () => { if (S.t >= tEndMax()) S.t = 0; S.playing = !S.playing; $('pp').innerHTML = S.playing ? '&#10073;&#10073;' : '&#9654;'; });
+$('charts').addEventListener('click', e => { const h = e.target.closest('.hit'); if (h) setLevel(h.dataset.k); });
+$('charts').addEventListener('mousemove', e => {
+  const h = e.target.closest('.hit'), tip = $('tip'); if (!h) { tip.style.display = 'none'; return; }
+  const f = h.closest('.fig'), m = metric(f.dataset.k), L = levels()[+h.dataset.k];
+  tip.innerHTML = `<b>${esc(L.label)}</b><br>single ${fmt(avg(L, 'single', m.key), m)}<br>collaborative ${fmt(avg(L, 'collab', m.key), m)}`;
+  tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+});
+$('charts').addEventListener('mouseleave', () => $('tip').style.display = 'none');
+const ro = new ResizeObserver(() => { for (const f of document.querySelectorAll('.chart .fig')) drawChart(f); frame(); });
+ro.observe(document.body);
+setScenario('fog');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { S.playing = true; $('pp').innerHTML = '&#10073;&#10073;'; }
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

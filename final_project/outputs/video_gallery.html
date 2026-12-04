@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiDAR SLAM 3D Videos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a screening reel for a course project, calm and exact
+   IDEA the replay console's companion: the recorded flights, one reel per condition
+   PICTURE the 3D replay videos themselves, full width, one after another
+   COLOUR deep sea ground as in the explorer, sky blue links, signal pink for the varied condition
+   TYPE Hanken Grotesk 300 titles + Hanken Grotesk text
+   LAYOUT one column up to 1240px: title and links, then each video with its caption beside or below */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2d4d;--line:#24476d;--ink:#ffffff;--ink2:#a9c1da;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:600;font-size:22px;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0 0 10px;max-width:70ch;color:var(--ink2)}
+p b{color:var(--ink);font-weight:600}
+a{color:var(--sky)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--sky);text-decoration:none;font-weight:600}
+.links a:hover{background:var(--sky);color:#06213b}
+.reel{display:grid;gap:14px;margin-top:clamp(28px,4vw,48px);padding-top:clamp(20px,3vw,32px);border-top:1px solid var(--line)}
+video{width:100%;display:block;background:#06182c;border:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.tag{color:var(--pink);font-weight:600}
+.small{font-size:14px}
+@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1>Two quadcopters mapping in fog and clutter, in 3D</h1>
+  <p>Recorded replays of the MAE 5810 final project: one LiDAR quadcopter against two collaborating ones, with
+  <span class="tag">fog</span> or <span class="tag">obstacle density</span> as the only thing that changes. Every frame comes
+  from the closed-loop simulation: 6-DOF flight in wind, the LiDAR range equation with fog extinction and backscatter,
+  scan-matching SLAM, and cuboid detection.</p>
+  <div class="links">
+    <a href="https://claude.ai/artifact/UkdnW2h8UUgHSqZRXSdj1m">Open the interactive 3D explorer</a>
+  </div>
+
+  <section class="reel" id="fog">
+    <h2>Fog at 18 m visibility: where mapping breaks down</h2>
+    <p>Medium obstacle layout, replayed at 15× real time. At 18 m visibility the extinction coefficient is 0.217 /m, so the
+    LiDAR only reaches about <b>12 m</b> on a 20 % reflectance target (the white sphere and floor ring). Both setups still
+    explore almost the whole floor, but each scan now holds too little structure for scan matching. The position estimate
+    drifts, map points land in the wrong place, and few of the green detection boxes at the end match a true cuboid.
+    At 25 m visibility and above, both setups find every cuboid.</p>
+    <video src="explorer3d_fog.mp4" controls playsinline muted preload="metadata"></video>
+  </section>
+
+  <section class="reel" id="obstacles">
+    <h2>Obstacle level: very sparse, medium and extreme clutter</h2>
+    <p>Clear air, replayed at 15× real time. Only the number of objects changes: 3, 9 and 19 cuboid targets, each with
+    about as many distractors (barrels, spheres, pillars). More clutter means more viewpoints to inspect and longer
+    missions. One quadcopter's mission time more than doubles from the sparsest to the most cluttered arena; two
+    quadcopters share the work, and both setups find every cuboid at every level.</p>
+    <video src="explorer3d_obstacles.mp4" controls playsinline muted preload="metadata"></video>
+  </section>
+
+  <section class="reel" id="grids">
+    <h2>Six levels side by side</h2>
+    <p>The collaborative mission at six levels at once, rendered from the same logs. Translucent boxes are the true
+    walls and objects, coloured dots the LiDAR map of each quadcopter, dotted lines its altitude.</p>
+    <div class="pair">
+      <div><video src="fog_scenarios.mp4" controls playsinline muted preload="metadata"></video>
+        <p class="small">Fog: clear air, 70, 35, 25, 18 and 12 m visibility.</p></div>
+      <div><video src="obstacle_scenarios.mp4" controls playsinline muted preload="metadata"></video>
+        <p class="small">Obstacles: very sparse to extreme.</p></div>
+    </div>
+  </section>
+
+  <section class="reel" id="baseline">
+    <h2>One against two, clear air against dense fog</h2>
+    <p>The baseline comparison in top view: grey is unknown, white free, dots the LiDAR map, stars the active-perception
+    goals each quadcopter is heading to.</p>
+    <video src="collaborative_slam_demo.mp4" controls playsinline muted preload="metadata"></video>
+  </section>
+</div></div>
+</body>
+</html>

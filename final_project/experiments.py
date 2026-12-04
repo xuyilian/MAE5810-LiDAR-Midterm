@@ -46,12 +46,12 @@ def _clean(o):
 
 
 def run_one(args):
-    mode, density, seed, env, inspect = args
-    path = os.path.join(OUT, f"{mode}__{density}__{env}__seed{seed}{'' if inspect else '__noinspect'}.json")
+    mode, density, seed, env, inspect, out = args if len(args) == 6 else (*args, OUT)
+    path = os.path.join(out, f"{mode}__{density}__{env}__seed{seed}{'' if inspect else '__noinspect'}.json")
     if os.path.exists(path):
         return json.load(open(path))
     res = _clean(run_mission(mode, density, seed, env, inspect=inspect))
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(out, exist_ok=True)
     json.dump(res, open(path, "w"))
     return res
 
@@ -75,16 +75,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--workers", type=int, default=os.cpu_count())
+    ap.add_argument("--out", default=None, help="write runs here instead of data/runs (e.g. to check reproducibility)")
     a = ap.parse_args()
+    global OUT
+    if a.out:
+        OUT = os.path.abspath(a.out)
     runs = matrix((1,) if a.quick else (1, 2, 3))
     with ProcessPoolExecutor(a.workers) as ex:
         results = []
-        for r in ex.map(run_one, runs):
+        for r in ex.map(run_one, [(*x, OUT) for x in runs]):
             results.append(r)
             print(f"{r['mode']:12s} {r['density']:7s} {r['env']:13s} seed {r['seed']} inspect={r['inspect']}  t95={r['t95']:.0f}s "
                   f"compl={r['map']['completeness']:.3f} recall={r['detection']['recall']:.2f}", flush=True)
     rows = [summary_row(r) for r in results]
-    with open(os.path.join(os.path.dirname(OUT), "summary.csv"), "w", newline="") as f:
+    with open(os.path.join(os.path.dirname(OUT), "summary.csv" if not a.out else os.path.basename(OUT) + "_summary.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
