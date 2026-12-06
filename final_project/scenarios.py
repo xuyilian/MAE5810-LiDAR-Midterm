@@ -4,6 +4,7 @@
     python scenarios.py sweep --only fog --seeds 1
     python scenarios.py custom --visibility 40     # any fog level [m]; add --density dense, --mode single
     python scenarios.py custom --density extreme   # clear air, densest obstacle layout
+    python scenarios.py grid                       # every fog level in GRID_FOG with every obstacle level (seed 1)
 
 Fog scenario:       medium obstacle layout, visibility from clear air down to 12 m.
 Obstacle scenario:  clear air, 3 to 19 cuboid targets (plus as many distractors).
@@ -32,6 +33,7 @@ OUT = os.path.join(HERE, "data", "scenarios")
 
 FOG_LEVELS = ["clear", 200, 100, 70, 50, 35, 25, 18, 12]          # visibility [m]
 OBSTACLE_LEVELS = ["very_sparse", "sparse", "medium", "dense", "very_dense", "extreme"]
+GRID_FOG = ["clear", 100, 50, 25, 12]                              # fog levels crossed with every obstacle level
 MODES = ["single", "collab"]
 FRAME_DT = 2.0                                                     # playback frame spacing [s]
 
@@ -178,14 +180,23 @@ def main():
     sw.add_argument("--only", choices=["fog", "obstacles"])
     sw.add_argument("--seeds", type=int, nargs="+", default=[1, 2])
     sw.add_argument("--workers", type=int, default=os.cpu_count())
+    gd = sub.add_parser("grid")
+    gd.add_argument("--fog", nargs="+", default=None, help="visibilities in metres (or clear); default GRID_FOG")
+    gd.add_argument("--seeds", type=int, nargs="+", default=[1])
+    gd.add_argument("--workers", type=int, default=os.cpu_count())
     cu = sub.add_parser("custom")
     cu.add_argument("--visibility", default="clear", help="visibility in metres, or clear/light_fog/moderate_fog/dense_fog")
     cu.add_argument("--density", default="medium", choices=list(world.DENSITY))
     cu.add_argument("--mode", default="both", choices=["single", "collab", "both"])
     cu.add_argument("--seed", type=int, default=1)
     a = ap.parse_args()
-    if a.cmd == "sweep":
+    if a.cmd == "grid":
+        num = lambda v: v if v == "clear" else float(v)
+        fog = GRID_FOG if a.fog is None else [num(v) for v in a.fog]
+        todo = [(m, d, v, s, "grid") for s in a.seeds for d in OBSTACLE_LEVELS for v in fog for m in MODES]
+    elif a.cmd == "sweep":
         todo = jobs(a.only, tuple(a.seeds))
+    if a.cmd in ("grid", "sweep"):
         print(f"{len(todo)} missions", flush=True)
         with ProcessPoolExecutor(a.workers) as ex:
             for r in ex.map(run_one, todo):

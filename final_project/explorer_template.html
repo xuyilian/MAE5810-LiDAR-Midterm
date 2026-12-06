@@ -8,9 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a lab instrument for an engineering report, dense and exact
-   IDEA a mission-replay console: one condition knob (fog or clutter), two flights replayed side by side
+   IDEA a mission-replay console: two condition knobs (fog and clutter) turned together, two flights replayed side by side
    PICTURE two 3D arenas (orbitable, synced cameras): walls, LiDAR point cloud growing at true height, quadcopters at altitude, fog thickening with the knob
-   COLOUR deep sea ground, sky blue for the collaborative pair, slate for the single robot, signal pink marks the chosen level
+   COLOUR deep sea ground, sky blue for the collaborative pair, slate for the single robot, signal pink marks the chosen fog and obstacle levels
    TYPE Hanken Grotesk 300 large titles + Hanken Grotesk text
    LAYOUT laptop: title and level figures across the top, controls row, two maps side by side, then results table beside charts; phone: stacked */
 :root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2d4d;--line:#24476d;--ink:#ffffff;--ink2:#a9c1da;--sky:#8fd3ff;--slate:#8a9bb0;--pink:#ff5c8a;--green:#2ee59d}
@@ -33,7 +33,7 @@ h2{font-weight:600;font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
 .tabs button{background:none;border:0;color:var(--ink2);font:inherit;font-size:15px;padding:10px 16px;min-height:44px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--sky);color:#06213b;font-weight:600}
 .tabs button:hover:not([aria-pressed=true]){color:var(--ink)}
-.lev{flex:1 1 320px;display:grid;gap:4px}
+.lev{flex:1 1 260px;display:grid;gap:4px}
 .lev label{font-size:13px;color:var(--ink2)}
 .lev output{color:var(--pink);font-weight:600;font-size:16px}
 input[type=range]{width:100%;accent-color:var(--pink);height:28px;cursor:pointer}
@@ -54,11 +54,13 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);font:i
 .cv{position:relative;aspect-ratio:3/2;width:100%;background:#06182c}
 .cv canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 .cv canvas:active{cursor:grabbing}
-.cv .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:15px;padding:16px;text-align:center}
+.cv .msg{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;color:var(--ink2);font-size:15px;padding:16px;text-align:center;background:#06182c}
+.cv .msg[hidden]{display:none}
 .view{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .view .tabs button{padding:8px 14px;min-height:40px}
 .hint{font-size:13px;color:var(--ink2)}
 .rec .play,.rec .view,.rec #tip{display:none}
+.rec .lev.off{display:none}
 .bar{height:6px;background:var(--line);margin-top:8px}
 .bar i{display:block;height:100%;background:var(--sky)}
 .panel.single .bar i{background:var(--slate)}
@@ -79,6 +81,21 @@ td.win{color:var(--sky);font-weight:600}
 svg text{font:13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--ink2)}
 .legend{display:flex;gap:18px;font-size:14px;color:var(--ink2);margin-bottom:12px;flex-wrap:wrap}
 .legend i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:4px}
+.mx{display:grid;gap:3px;margin-top:6px}
+.mx .h{font-size:13px;color:var(--ink2);display:grid;place-items:center;text-align:center;padding:2px;line-height:1.2}
+.mx .h.r{justify-items:end;text-align:right;padding-right:8px}
+.mx button{border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.25;padding:6px 2px;min-height:48px;cursor:pointer;display:grid;place-items:center}
+.mx button small{display:block;font-size:13px;color:var(--slate)}
+.mx button b{font-weight:600;color:var(--sky)}
+.mx button:hover{border-color:var(--sky)}
+.mx button[aria-pressed=true]{outline:3px solid var(--pink);outline-offset:-2px}
+.mx button.none{border-style:dashed;color:var(--ink2)}
+.mxhead{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.mxhead h2{margin:0}
+.ctitle{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ctitle h2{margin:0}
+.res2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px}
+@media(max-width:900px){.res2{grid-template-columns:minmax(0,1fr)}}
 #tip{position:fixed;pointer-events:none;background:#06182c;border:1px solid var(--line);padding:6px 9px;font-size:13px;display:none;z-index:5;white-space:nowrap}
 code{background:var(--bg2);border:1px solid var(--line);padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
 .note{color:var(--ink2);font-size:14px;max-width:80ch}
@@ -98,11 +115,15 @@ code{background:var(--bg2);border:1px solid var(--line);padding:1px 6px;font-siz
   </div>
 
   <div class="controls">
-    <div class="tabs" id="tabs" role="group" aria-label="Scenario"></div>
-    <div class="lev">
-      <label for="level"><span id="levname">Level</span>: <output id="levout"></output></label>
-      <input type="range" id="level" min="0" max="1" step="1" value="0">
-      <div class="ticks" id="ticks"></div>
+    <div class="lev" id="lev-fog">
+      <label for="fog">Fog (visibility): <output id="fogout"></output></label>
+      <input type="range" id="fog" min="0" max="1" step="1" value="0">
+      <div class="ticks" id="fogticks"></div>
+    </div>
+    <div class="lev" id="lev-obs">
+      <label for="obs">Obstacles (cuboid targets): <output id="obsout"></output></label>
+      <input type="range" id="obs" min="0" max="1" step="1" value="0">
+      <div class="ticks" id="obsticks"></div>
     </div>
     <div class="play">
       <button id="pp" aria-label="Play or pause">&#9654;</button>
@@ -122,9 +143,9 @@ code{background:var(--bg2);border:1px solid var(--line);padding:1px 6px;font-siz
 
   <div class="maps">
     <div class="panel single"><header><h3>One quadcopter</h3><span class="st" id="st-single"></span></header>
-      <div class="cv"><canvas id="cv-single"></canvas></div><div class="bar"><i id="bar-single"></i></div></div>
+      <div class="cv"><canvas id="cv-single"></canvas><div class="msg" id="msg-single" hidden></div></div><div class="bar"><i id="bar-single"></i></div></div>
     <div class="panel collab"><header><h3>Two quadcopters, collaborative</h3><span class="st" id="st-collab"></span></header>
-      <div class="cv"><canvas id="cv-collab"></canvas></div><div class="bar"><i id="bar-collab"></i></div></div>
+      <div class="cv"><canvas id="cv-collab"></canvas><div class="msg" id="msg-collab" hidden></div></div><div class="bar"><i id="bar-collab"></i></div></div>
   </div>
   <div class="key">
     <span>floor: <i style="background:#dce8f3"></i>free <i style="background:#163a63;border:1px solid #2c5884"></i>unknown <i style="background:#03101f;border:1px solid #2c5884"></i>occupied</span>
@@ -135,24 +156,32 @@ code{background:var(--bg2);border:1px solid var(--line);padding:1px 6px;font-siz
   </div>
 </div></div>
 
-<div class="band" style="background:#081f37"><div class="wrap res">
+<div class="band" style="background:#081f37"><div class="wrap res2">
   <div>
-    <h2 id="tabtitle">Results at this level</h2>
+    <h2 id="tabtitle">Results at this combination</h2>
     <div class="scroll"><table><thead><tr><th>Metric</th><th>Single</th><th>Collab</th></tr></thead><tbody id="tbody"></tbody></table></div>
     <p class="note" id="nseeds"></p>
   </div>
   <div>
-    <h2 id="charttitle">Every level</h2>
-    <div class="legend"><span><i style="background:var(--slate)"></i>one quadcopter</span><span><i style="background:var(--sky)"></i>two, collaborative</span><span>dots: individual seeds; pink band: selected level (click a column to select)</span></div>
-    <div class="charts" id="charts"></div>
+    <div class="mxhead"><h2>Every fog and obstacle combination</h2>
+      <select id="mxmetric" aria-label="Metric shown in the grid"></select></div>
+    <p class="note">Each cell: <b style="color:var(--sky)">two quadcopters</b> on top, <span style="color:var(--slate)">one quadcopter</span> below. A brighter cell is a better two-quadcopter value. Click a cell to set both sliders; a dashed cell has not been simulated.</p>
+    <div class="scroll"><div class="mx" id="matrix"></div></div>
   </div>
 </div></div>
 
 <div class="band"><div class="wrap">
-  <h2>Run another level</h2>
-  <p class="note">Missions are simulated in Python and replayed here. Any visibility or obstacle level can be added, then this page rebuilt:
-  <code>python scenarios.py custom --visibility 40</code>, <code>python scenarios.py custom --density extreme</code>, then <code>python make_scenario_media.py</code>.
-  Fog levels use the medium obstacle layout; obstacle levels use clear air; robot, sensor, wind, controller and planner are unchanged between levels.</p>
+  <div class="ctitle"><h2 id="charttitle">Every level</h2>
+    <div class="tabs" id="axis" role="group" aria-label="Chart axis"><button data-ax="fog" aria-pressed="true">Along fog</button><button data-ax="obs" aria-pressed="false">Along obstacles</button></div></div>
+  <div class="legend"><span><i style="background:var(--slate)"></i>one quadcopter</span><span><i style="background:var(--sky)"></i>two, collaborative</span><span>dots: individual seeds; pink band: selected level (click a column to select); ↑ value above the scale (hover for it)</span></div>
+  <div class="charts" id="charts"></div>
+</div></div>
+
+<div class="band" style="background:#081f37"><div class="wrap">
+  <h2>Run another combination</h2>
+  <p class="note">Missions are simulated in Python and replayed here. Any visibility can be combined with any obstacle level, then this page rebuilt:
+  <code>python scenarios.py custom --visibility 40 --density dense</code>, or the whole grid with <code>python scenarios.py grid</code>, then <code>python make_scenario_media.py</code>.
+  Robot, sensor, wind, controller and planner are the same in every cell, so differences come from the fog and the obstacle layout. The obstacle layout at one level is the same at every fog level.</p>
 </div></div>
 <div id="tip"></div>
 
@@ -162,27 +191,38 @@ code{background:var(--bg2);border:1px solid var(--line);padding:1px 6px;font-siz
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
-const SC = {fog:'Fog level', obstacles:'Obstacles', custom:'Custom'};
-const LEV = {fog:'Visibility', obstacles:'Obstacle level', custom:'Run'};
 const MODES = ['single','collab'];
 const RCOL = {A:'#ff5c8a', B:'#f6a623'};
 const MCOL = {single:'#8a9bb0', collab:'#8fd3ff'};
 const CHART_KEYS = ['t_end','t95','map.completeness','map.completeness_objects','map.rmse','ate_rmse','detection.recall','detection.iou','false_rate_raw','returns_per_scan'];
-const S = {sc:'fog', li:0, t:0, playing:false, speed:20, last:0};
+const AX = {fog: D.fog, obs: D.obs};
+const S = {fi:0, oi:0, ax:'fog', t:0, playing:false, speed:20, last:0, mx:'t_end'};
 const cache = new Map();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const b64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
 const metric = k => D.metrics.find(m => m.key === k);
 const digits = (x, m) => m.unit === '%' || m.unit === 'cm' ? 1 : (m.unit === 's' || m.unit === 'm' || Number.isInteger(x) || Math.abs(x) >= 10 ? 0 : 2);
 const fmt = (v, m) => v == null || !isFinite(v) ? '–' : (v * m.scale).toFixed(digits(v * m.scale, m)) + (m.unit ? (m.unit === '%' ? ' %' : ' ' + m.unit) : '');
+const num = (v, m) => v == null || !isFinite(v) ? '–' : (v * m.scale).toFixed(digits(v * m.scale, m));
 const mean = a => { const f = a.filter(v => v != null && isFinite(v)); return f.length ? f.reduce((x, y) => x + y, 0) / f.length : null; };
-const levels = () => D.scenarios[S.sc];
-const lev = () => levels()[S.li];
-const runsOf = (L, mode) => L.runs.filter(r => r.mode === mode);
+const robustHi = v => { const a = v.slice().sort((x, y) => x - y), p = a[Math.floor(0.9 * (a.length - 1))], hi = a[a.length - 1]; return p > 0 && hi > 6 * p ? 1.4 * p : hi; };   // keeps one diverged run from flattening the scale
+const cellAt = (fi, oi) => D.cells[D.fog[fi].id + '|' + D.obs[oi].id] || null;
+const lev = () => cellAt(S.fi, S.oi);
+const along = () => AX[S.ax].map((a, k) => S.ax === 'fog' ? cellAt(k, S.oi) : cellAt(S.fi, k));     // cells on the chart axis
+const axIndex = () => S.ax === 'fog' ? S.fi : S.oi;
+const runsOf = (L, mode) => L ? L.runs.filter(r => r.mode === mode) : [];
 const avg = (L, mode, key) => mean(runsOf(L, mode).map(r => r.m[key]));
+const hasPlay = L => !!(L && (L.play || L.file));
+const comboLabel = () => `${D.fog[S.fi].label}${D.fog[S.fi].vis == null ? '' : ' visibility'}, ${D.obs[S.oi].label}`;
+function load(L) {                       // replay data: embedded (offline page) or fetched per combination (hosted page)
+  if (!L || L.play || !L.file) return Promise.resolve();
+  if (!L._p) L._p = fetch(L.file).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { L.play = j; }).catch(() => { L.failed = true; });
+  return L._p;
+}
 
 function decoded(L, mode) {
-  const key = S.sc + '|' + L.id + '|' + mode;
+  if (!L || !L.play) return null;
+  const key = L.id + '|' + mode;
   if (cache.has(key)) return cache.get(key);
   const pb = L.play[mode]; if (!pb) return null;
   const [ny, nx] = pb.grid_shape, cls = new Uint8Array(nx * ny).fill(1), snaps = [];
@@ -303,8 +343,17 @@ function buildScene(P, d) {
 function drawMap(mode) {
   const P = P3[mode], L = lev(), d = decoded(L, mode);
   if (!P) return;
-  if (!d) { $('st-' + mode).textContent = 'no replay at this level'; return; }
-  const key = S.sc + '|' + L.id;
+  const msg = $('msg-' + mode);
+  if (!d) {
+    const f = D.fog[S.fi], o = D.obs[S.oi], sim = runsOf(L, mode).length > 0;
+    $('st-' + mode).textContent = !L ? 'not simulated' : L.failed ? 'replay did not load' : !L.play && L.file ? 'loading replay…' : 'no replay';
+    $('bar-' + mode).style.width = '0%';
+    msg.innerHTML = !L || !hasPlay(L) && !sim ? `<span>This combination has not been simulated.</span><code>python scenarios.py custom --visibility ${f.vis == null ? 'clear' : f.vis} --density ${esc(o.id)}</code>`
+      : L.failed ? 'The replay for this combination did not load.' : !L.play && L.file ? 'Loading the replay…' : 'No replay stored for this combination; its results are in the table below.';
+    msg.hidden = false; return;
+  }
+  msg.hidden = true;
+  const key = L.id;
   if (P.key !== key) { buildScene(P, d); P.key = key; }
   const fr = d.pb.frames, tEnd = fr[fr.length - 1].t, t = Math.min(S.t, tEnd), done = S.t > tEnd;
   let i = 0; while (i + 1 < d.times.length && d.times[i + 1] <= t) i++;
@@ -347,43 +396,37 @@ function render(P) {
 function renderAll() { for (const m of MODES) if (P3[m] && P3[m].scene) render(P3[m]); }
 function interp(t, xs, ys) { if (!xs.length) return 0; if (t <= xs[0]) return ys[0]; for (let k = 1; k < xs.length; k++) if (xs[k] >= t) return ys[k-1] + (ys[k] - ys[k-1]) * (t - xs[k-1]) / (xs[k] - xs[k-1]); return ys[ys.length - 1]; }
 
-function tEndMax() { const L = lev(); return Math.max(...MODES.map(m => L.play[m] ? L.play[m].frames.at(-1).t : 0)) + 4; }
-
-function setScenario(sc) {
-  S.sc = sc; S.li = 0; S.t = 0;
-  for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.sc === sc);
-  const lv = levels();
-  $('level').max = lv.length - 1; $('levname').textContent = LEV[sc];
-  $('ticks').innerHTML = lv.map((L, k) => `<span data-k="${k}">${esc(L.label.split(' (')[0])}</span>`).join('');
-  if (sc === 'fog') { const k = lv.findIndex(L => L.id === 'fog_25m'); if (k >= 0) S.li = k; }
-  headline(); charts(); setLevel(S.li);
+function tEndMax() {
+  const L = lev(); if (!L) return 100;
+  const te = L.play ? MODES.map(m => L.play[m] ? L.play[m].frames.at(-1).t : 0) : L.runs.map(r => r.t_end);
+  return Math.max(0, ...te) + 4;
 }
-function setLevel(k) {
-  S.li = +k; $('level').value = S.li; S.t = Math.min(S.t, tEndMax());
-  const L = lev(); $('levout').textContent = L.label;
-  $('time').max = tEndMax();
-  const r = L.runs[0], ext = r.extinction;
+function setCell(fi, oi) {
+  const moved = +fi !== S.fi || +oi !== S.oi, off = S.ax === 'fog' ? +oi !== S.oi : +fi !== S.fi;
+  S.fi = +fi; S.oi = +oi; $('fog').value = S.fi; $('obs').value = S.oi;
+  const F = D.fog[S.fi], O = D.obs[S.oi], L = lev();
+  $('fogout').textContent = F.label; $('obsout').textContent = O.label;
+  for (const [id, k] of [['fogticks', S.fi], ['obsticks', S.oi]]) [...$(id).children].forEach((e, j) => e.style.color = j === k ? 'var(--pink)' : '');
+  S.t = Math.min(S.t, tEndMax()); $('time').max = tEndMax();
   $('figs').innerHTML = [
-    ['LiDAR range, 20 % target', r.r_eff.toFixed(1) + ' m'],
-    ['Extinction α', ext < 1e-3 ? '≈ 0' : ext.toFixed(3) + ' /m'],
-    ['Two-way loss at 10 m', (100 * (1 - Math.exp(-2 * ext * 10))).toFixed(0) + ' %'],
-    ['Cuboids, distractors', r.n_cuboids + ', ' + r.n_distractors]].map(([a, b]) => `<div><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
-  table(); highlight(); frame();
+    ['LiDAR range, 20 % target', F.r_eff.toFixed(1) + ' m'],
+    ['Extinction α', F.ext < 1e-3 ? '≈ 0' : F.ext.toFixed(3) + ' /m'],
+    ['Two-way loss at 10 m', (100 * (1 - Math.exp(-2 * F.ext * 10))).toFixed(0) + ' %'],
+    ['Cuboids, distractors', O.nc + ', ' + O.nd]].map(([a, b]) => `<div><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
+  headline(); table(); matrixMark();
+  if (off || !$('charts').children.length) charts(); else highlight();
+  frame();
+  if (L && !L.play && L.file) load(L).then(() => { if (lev() === L) { S.t = Math.min(S.t, tEndMax()); $('time').max = tEndMax(); frame(); } });
 }
 function headline() {
-  const lv = levels(), a = lv[0], z = lv[lv.length - 1], m = k => metric(k);
-  if (S.sc === 'fog') {
-    const ok = L => (avg(L, 'collab', 'detection.recall') ?? 0) >= 0.99 && (avg(L, 'single', 'detection.recall') ?? 0) >= 0.99;
-    let g = ok(lv[0]) ? 0 : -1; while (g >= 0 && g + 1 < lv.length && ok(lv[g + 1])) g++;
-    const last = lv[Math.max(g, 0)], bad = g >= 0 ? lv[g + 1] : null, tm = m('t_end');
-    if (g < 0) { $('title').textContent = 'Fog shrinks the LiDAR’s reach'; $('lede').innerHTML = `From ${esc(a.label)} to ${esc(z.label)} visibility the usable range falls from <b>${a.runs[0].r_eff.toFixed(0)} m</b> to <b>${z.runs[0].r_eff.toFixed(0)} m</b>.`; return; }
-    $('title').textContent = bad ? `Fog shrinks the LiDAR’s reach; mapping holds down to ${last.label} visibility` : 'Fog shrinks the LiDAR’s reach; every level still maps the arena';
-    $('lede').innerHTML = `From ${esc(a.label)} to ${esc(z.label)} visibility the usable range falls from <b>${a.runs[0].r_eff.toFixed(0)} m</b> to <b>${z.runs[0].r_eff.toFixed(0)} m</b>. Down to ${esc(last.label)} both setups find every cuboid, and the collaborative pair finishes in <b>${fmt(avg(last,'collab','t_end'), tm)}</b> against <b>${fmt(avg(last,'single','t_end'), tm)}</b> for one quadcopter.` +
-      (bad ? ` At ${esc(bad.label)} scan matching loses its grip: position error grows to <b>${fmt(avg(bad,'collab','ate_rmse'), m('ate_rmse'))}</b> and only <b>${fmt(avg(bad,'collab','detection.recall'), m('detection.recall'))}</b> of the cuboids are found.` : '');
-  } else if (S.sc === 'obstacles') {
-    $('title').textContent = 'More obstacles, longer missions; two quadcopters absorb the clutter';
-    $('lede').innerHTML = `From ${a.runs[0].n_cuboids} to ${z.runs[0].n_cuboids} cuboid targets (clear air), the collaborative mission time goes from <b>${fmt(avg(a,'collab','t_end'), m('t_end'))}</b> to <b>${fmt(avg(z,'collab','t_end'), m('t_end'))}</b>; one quadcopter needs <b>${fmt(avg(a,'single','t_end'), m('t_end'))}</b> to <b>${fmt(avg(z,'single','t_end'), m('t_end'))}</b>. Recall at the densest level: ${fmt(avg(z,'collab','detection.recall'), m('detection.recall'))} collaborative, ${fmt(avg(z,'single','detection.recall'), m('detection.recall'))} single.`;
-  } else { $('title').textContent = 'Custom fog and obstacle combinations'; $('lede').textContent = 'Runs added with scenarios.py custom that combine fog with a non-medium obstacle layout.'; }
+  const L = lev(), F = D.fog[S.fi], O = D.obs[S.oi], m = metric;
+  $('title').textContent = 'Fog and obstacles, varied together';
+  const where = `${F.vis == null ? 'In <b>clear air</b>' : `At <b>${esc(F.label)}</b> visibility`} with <b>${O.nc} cuboids</b> (${esc(O.name)} layout)`;
+  const c = k => avg(L, 'collab', k), q = k => avg(L, 'single', k);
+  if (c('t_end') == null || q('t_end') == null) { $('lede').innerHTML = where + ': this combination has not been simulated yet. Pick a filled cell in the grid below.'; return; }
+  const found = md => { const rs = runsOf(L, md), n = rs.reduce((x, r) => x + r.n_truth, 0); return `${Math.round(rs.reduce((x, r) => x + r.m['detection.recall'] * r.n_truth, 0))} of ${n}`; };
+  $('lede').innerHTML = `${where}, the collaborative pair finishes in <b>${fmt(c('t_end'), m('t_end'))}</b> against <b>${fmt(q('t_end'), m('t_end'))}</b> for one quadcopter. ` +
+    `Cuboids found: <b>${found('collab')}</b> (pair) and <b>${found('single')}</b> (single); trajectory error ${fmt(c('ate_rmse'), m('ate_rmse'))} and ${fmt(q('ate_rmse'), m('ate_rmse'))}.`;
 }
 function table() {
   const L = lev();
@@ -393,38 +436,57 @@ function table() {
     return `<tr><td>${esc(m.label)}</td>${v.map((x, k) => `<td class="${k === best ? 'win' : ''}">${fmt(x, m)}</td>`).join('')}</tr>`;
   }).join('');
   const n = MODES.map(md => runsOf(L, md).length);
-  $('tabtitle').textContent = 'Results at ' + L.label + (S.sc === 'fog' ? ' visibility' : '');
-  $('nseeds').textContent = `Mean over ${n[0]} single and ${n[1]} collaborative missions (seeds change layout, noise and wind). Replay shows seed 1. Blue marks the better mode.`;
+  $('tabtitle').textContent = 'Results at ' + comboLabel();
+  $('nseeds').textContent = n[0] + n[1] === 0 ? 'Not simulated yet.' : `Mean over ${n[0]} single and ${n[1]} collaborative mission${n[1] === 1 ? '' : 's'} (seeds change layout, noise and wind). Replay shows seed 1. Blue marks the better mode.`;
 }
+function matrix() {
+  const m = metric(S.mx), nf = D.fog.length, vals = [];
+  D.fog.forEach((F, fi) => D.obs.forEach((O, oi) => { const v = avg(cellAt(fi, oi), 'collab', m.key); if (v != null) vals.push(v); }));
+  const lo = Math.min(...vals), hi = vals.length ? robustHi(vals) : 1, good = v => hi > lo ? Math.max(0, m.better === 'low' ? (hi - v) / (hi - lo) : (Math.min(v, hi) - lo) / (hi - lo)) : 0.5;
+  let h = `<span class="h r">cuboids ↓ &nbsp; visibility →</span>` + D.fog.map(F => `<span class="h">${esc(F.label)}</span>`).join('');
+  D.obs.forEach((O, oi) => {
+    h += `<span class="h r">${esc(O.name)}<br>${O.nc}</span>`;
+    D.fog.forEach((F, fi) => {
+      const L = cellAt(fi, oi), c = avg(L, 'collab', m.key), q = avg(L, 'single', m.key), lab = `${F.label}, ${O.label}`;
+      h += c == null && q == null ? `<button class="none" data-f="${fi}" data-o="${oi}" aria-pressed="false" aria-label="${esc(lab)}: not simulated">–</button>`
+        : `<button data-f="${fi}" data-o="${oi}" aria-pressed="false" aria-label="${esc(lab)}" style="background:rgba(143,211,255,${(c == null ? 0 : 0.04 + 0.3 * good(c)).toFixed(3)})"><span><b>${num(c, m)}</b><small>${num(q, m)}</small></span></button>`;
+    });
+  });
+  const mx = $('matrix'); mx.style.gridTemplateColumns = `minmax(84px,1.1fr) repeat(${nf},minmax(54px,1fr))`; mx.style.minWidth = (90 + 58 * nf) + 'px'; mx.innerHTML = h;
+  matrixMark();
+}
+function matrixMark() { for (const b of $('matrix').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.f === S.fi && +b.dataset.o === S.oi); }
+function setAxis(ax) { S.ax = ax; for (const b of $('axis').children) b.setAttribute('aria-pressed', b.dataset.ax === ax); charts(); }
 function charts() {
-  const lv = levels();
-  $('charttitle').textContent = S.sc === 'fog' ? 'Every fog level' : S.sc === 'obstacles' ? 'Every obstacle level' : 'Every custom run';
+  $('charttitle').textContent = S.ax === 'fog' ? `Every fog level at ${D.obs[S.oi].label}` : `Every obstacle level at ${D.fog[S.fi].label}${D.fog[S.fi].vis == null ? '' : ' visibility'}`;
   $('charts').innerHTML = CHART_KEYS.map(k => `<div class="chart"><h4>${esc(metric(k).label)}${metric(k).unit ? ' (' + esc(metric(k).unit) + ')' : ''}</h4><div class="fig" data-k="${k}"><svg></svg></div></div>`).join('');
   for (const f of document.querySelectorAll('.chart .fig')) drawChart(f);
 }
 function drawChart(f) {
-  const m = metric(f.dataset.k), lv = levels(), W = f.clientWidth, H = f.clientHeight, ml = 40, mr = 8, mt = 8, mb = 24, ip = 18;
-  const vals = lv.flatMap(L => L.runs.map(r => r.m[m.key])).filter(v => v != null && isFinite(v)).map(v => v * m.scale);
-  let lo = Math.min(...vals), hi = Math.max(...vals); if (!vals.length) { lo = 0; hi = 1; }
+  const m = metric(f.dataset.k), lv = along(), W = f.clientWidth, H = f.clientHeight, ml = 40, mr = 8, mt = 8, mb = 24, ip = 18;
+  const vals = lv.flatMap(L => L ? L.runs.map(r => r.m[m.key]) : []).filter(v => v != null && isFinite(v)).map(v => v * m.scale);
+  let lo = Math.min(...vals), hi = vals.length ? robustHi(vals) : 1; if (!vals.length) lo = 0;
+  const cap = hi, clip = v => Math.min(v, cap);
   if (m.unit === '%' && hi <= 100 && lo > 50) hi = Math.max(hi, 100);
   if (lo > 0 && lo < 0.35 * hi) lo = 0; const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
   const n = lv.length, X = k => ml + ip + (n > 1 ? k * (W - ml - mr - 2 * ip) / (n - 1) : (W - ml - mr - 2 * ip) / 2), Y = v => mt + (hi - v) * (H - mt - mb) / (hi - lo);
   const step = n > 1 ? (W - ml - mr - 2 * ip) / (n - 1) : W - ml - mr, bw = Math.min(Math.max(step * 0.7, 14), 34);
   let s = `<rect class="hl" y="${mt}" height="${H - mt - mb}" width="${bw}" fill="#ff5c8a" opacity=".22"/>`;
-  for (const v of [lo + pad, (lo + hi) / 2, hi - pad]) s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#24476d"/><text x="${ml - 5}" y="${Y(v) + 4}" text-anchor="end">${Math.abs(v) >= 100 ? v.toFixed(0) : v.toPrecision(2)}</text>`;
-  const lab = lv.map(L => L.label.split(' (')[0]), every = W < 300 && n > 5 ? 2 : 1;
-  lab.forEach((l, k) => { if (k % every === 0 || k === n - 1) s += `<text x="${X(k)}" y="${H - 6}" text-anchor="middle">${esc(l.replace('clear air', 'clear').replace('very ', 'v.'))}</text>`; });
+  for (const v of [lo + pad, (lo + hi) / 2, hi - pad]) s += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#24476d"/><text x="${ml - 5}" y="${Y(v) + 4}" text-anchor="end">${Math.abs(v) >= 99.5 ? v.toFixed(0) : String(Number(v.toPrecision(2)))}</text>`;
+  const lab = AX[S.ax].map(a => a.tick), every = W < 300 && n > 5 ? 2 : 1;
+  lab.forEach((l, k) => { if (k % every === 0 || k === n - 1) s += `<text x="${X(k)}" y="${H - 6}" text-anchor="middle">${esc(l)}</text>`; });
   for (const md of MODES) {
     const pts = lv.map((L, k) => [k, avg(L, md, m.key)]).filter(p => p[1] != null);
-    lv.forEach((L, k) => runsOf(L, md).forEach(r => { if (r.m[m.key] != null) s += `<circle cx="${X(k)}" cy="${Y(r.m[m.key] * m.scale)}" r="2.5" fill="${MCOL[md]}" opacity=".35"/>`; }));
-    s += `<polyline fill="none" stroke="${MCOL[md]}" stroke-width="2" points="${pts.map(p => X(p[0]) + ',' + Y(p[1] * m.scale)).join(' ')}"/>`;
-    pts.forEach(p => s += `<circle cx="${X(p[0])}" cy="${Y(p[1] * m.scale)}" r="4" fill="${MCOL[md]}" stroke="#0e2d4d" stroke-width="2"/>`);
+    lv.forEach((L, k) => runsOf(L, md).forEach(r => { if (r.m[m.key] != null) s += `<circle cx="${X(k)}" cy="${Y(clip(r.m[m.key] * m.scale))}" r="2.5" fill="${MCOL[md]}" opacity=".35"/>`; }));
+    s += `<polyline fill="none" stroke="${MCOL[md]}" stroke-width="2" points="${pts.map(p => X(p[0]) + ',' + Y(clip(p[1] * m.scale))).join(' ')}"/>`;
+    pts.forEach(p => { const v = p[1] * m.scale; s += `<circle cx="${X(p[0])}" cy="${Y(clip(v))}" r="4" fill="${MCOL[md]}" stroke="#0a2540" stroke-width="2"/>` + (v > cap ? `<text x="${X(p[0])}" y="${Y(cap) + 16}" text-anchor="middle" style="fill:${MCOL[md]}">↑</text>` : ''); });
   }
   lv.forEach((L, k) => s += `<rect class="hit" data-k="${k}" x="${X(k) - step / 2}" y="0" width="${step}" height="${H}" fill="transparent" style="cursor:pointer"/>`);
   f.querySelector('svg').innerHTML = s; f._X = X; f._bw = bw;
   highlightOne(f);
 }
-function highlightOne(f) { const r = f.querySelector('.hl'); if (r && f._X) r.setAttribute('x', f._X(S.li) - f._bw / 2); }
+const setAlong = k => S.ax === 'fog' ? setCell(k, S.oi) : setCell(S.fi, k);
+function highlightOne(f) { const r = f.querySelector('.hl'); if (r && f._X) r.setAttribute('x', f._X(axIndex()) - f._bw / 2); }
 function highlight() { for (const f of document.querySelectorAll('.chart .fig')) highlightOne(f); }
 
 function frame() { drawMap('single'); drawMap('collab'); $('time').value = S.t; $('clock').textContent = S.t.toFixed(0) + ' s'; }
@@ -435,33 +497,47 @@ function loop(ts) {
 }
 
 // hook used by record_explorer_video.py to step the replay frame by frame
+const baseOf = (list, id) => Math.max(0, list.findIndex(a => a.id === id));
 window.explorerAPI = {
   start() { S.rec = true; S.playing = false; document.body.classList.add('rec'); },
-  scenario(sc) { setScenario(sc); }, level(k) { S.t = 0; setLevel(k); },
+  // scenario('fog'): fog sweep on the medium layout; scenario('obstacles'): obstacle sweep in clear air; set(fi, oi): any combination
+  scenario(sc) { S.ax = sc === 'obstacles' ? 'obs' : 'fog'; $('lev-fog').classList.toggle('off', S.ax !== 'fog'); $('lev-obs').classList.toggle('off', S.ax !== 'obs');
+    setAxis(S.ax); S.t = 0; S.ax === 'fog' ? setCell(0, baseOf(D.obs, 'medium')) : setCell(baseOf(D.fog, 'clear'), 0); },
+  level(k) { S.t = 0; setAlong(k); }, set(fi, oi) { S.t = 0; $('lev-fog').classList.remove('off'); $('lev-obs').classList.remove('off'); setCell(fi, oi); },
+  ready: () => load(lev()).then(() => { $('time').max = tEndMax(); frame(); }),
   seek(t) { S.t = t; frame(); }, cam(o) { Object.assign(CAM, o); renderAll(); }, camState: () => ({...CAM}),
-  info: () => ({sc: S.sc, li: S.li, n: levels().length, tEnd: tEndMax(), labels: levels().map(L => L.label), scenarios: Object.keys(D.scenarios)})
+  info: () => ({sc: S.ax === 'fog' ? 'fog' : 'obstacles', li: axIndex(), fi: S.fi, oi: S.oi, n: AX[S.ax].length, tEnd: tEndMax(),
+                labels: AX[S.ax].map(a => a.label), fog: D.fog.map(a => a.label), obstacles: D.obs.map(a => a.label), scenarios: ['fog', 'obstacles']})
 };
 if (T3) for (const m of MODES) P3[m] = initPanel(m);
-else for (const m of MODES) $('cv-' + m).insertAdjacentHTML('afterend', '<div class="msg">The 3D library did not load.</div>');
+else for (const m of MODES) { $('msg-' + m).textContent = 'The 3D library did not load.'; $('msg-' + m).hidden = false; }
 $('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
-$('tabs').innerHTML = Object.keys(D.scenarios).map(k => `<button data-sc="${k}" aria-pressed="false">${SC[k] || esc(k)}</button>`).join('');
-$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setScenario(b.dataset.sc); });
-$('level').addEventListener('input', e => setLevel(e.target.value));
-$('ticks').addEventListener('click', e => { const s = e.target.closest('span'); if (s) setLevel(s.dataset.k); });
+$('fog').max = D.fog.length - 1; $('obs').max = D.obs.length - 1;
+$('fogticks').innerHTML = D.fog.map((a, k) => `<span data-k="${k}">${esc(a.tick)}</span>`).join('');
+$('obsticks').innerHTML = D.obs.map((a, k) => `<span data-k="${k}">${esc(a.tick)}</span>`).join('');
+$('fog').addEventListener('input', e => setCell(e.target.value, S.oi));
+$('obs').addEventListener('input', e => setCell(S.fi, e.target.value));
+$('fogticks').addEventListener('click', e => { const s = e.target.closest('span'); if (s) setCell(s.dataset.k, S.oi); });
+$('obsticks').addEventListener('click', e => { const s = e.target.closest('span'); if (s) setCell(S.fi, s.dataset.k); });
+$('axis').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setAxis(b.dataset.ax); });
+$('mxmetric').innerHTML = D.metrics.map(m => `<option value="${m.key}">${esc(m.label)}${m.unit ? ' (' + esc(m.unit) + ')' : ''}</option>`).join('');
+$('mxmetric').addEventListener('change', e => { S.mx = e.target.value; matrix(); });
+$('matrix').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCell(b.dataset.f, b.dataset.o); });
 $('time').addEventListener('input', e => { S.t = +e.target.value; frame(); });
 $('speed').addEventListener('change', e => S.speed = +e.target.value);
 $('pp').addEventListener('click', () => { if (S.t >= tEndMax()) S.t = 0; S.playing = !S.playing; $('pp').innerHTML = S.playing ? '&#10073;&#10073;' : '&#9654;'; });
-$('charts').addEventListener('click', e => { const h = e.target.closest('.hit'); if (h) setLevel(h.dataset.k); });
+$('charts').addEventListener('click', e => { const h = e.target.closest('.hit'); if (h) setAlong(h.dataset.k); });
 $('charts').addEventListener('mousemove', e => {
   const h = e.target.closest('.hit'), tip = $('tip'); if (!h) { tip.style.display = 'none'; return; }
-  const f = h.closest('.fig'), m = metric(f.dataset.k), L = levels()[+h.dataset.k];
-  tip.innerHTML = `<b>${esc(L.label)}</b><br>single ${fmt(avg(L, 'single', m.key), m)}<br>collaborative ${fmt(avg(L, 'collab', m.key), m)}`;
+  const f = h.closest('.fig'), m = metric(f.dataset.k), k = +h.dataset.k, L = along()[k];
+  tip.innerHTML = `<b>${esc(AX[S.ax][k].label)}</b><br>single ${fmt(avg(L, 'single', m.key), m)}<br>collaborative ${fmt(avg(L, 'collab', m.key), m)}`;
   tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
 });
 $('charts').addEventListener('mouseleave', () => $('tip').style.display = 'none');
 const ro = new ResizeObserver(() => { for (const f of document.querySelectorAll('.chart .fig')) drawChart(f); frame(); });
 ro.observe(document.body);
-setScenario('fog');
+matrix();
+setCell(Math.max(0, D.fog.findIndex(a => a.id === D.start[0])), Math.max(0, D.obs.findIndex(a => a.id === D.start[1])));
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { S.playing = true; $('pp').innerHTML = '&#10073;&#10073;'; }
 requestAnimationFrame(loop);
 }

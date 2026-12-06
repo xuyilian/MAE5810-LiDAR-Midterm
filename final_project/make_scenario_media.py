@@ -4,7 +4,8 @@
     python make_scenario_media.py --no-video   # skip the MP4s
 
 Reads data/scenarios/*.json (written by scenarios.py) and writes
-    outputs/scenario_explorer.html             self-contained page: fog / obstacle sliders, playback, results
+    outputs/scenario_explorer.html             self-contained page: fog and obstacle sliders (any simulated
+                                               combination), playback, results
     outputs/figures/fog_sweep_results.png
     outputs/figures/obstacle_sweep_results.png
     outputs/fog_scenarios.mp4, outputs/obstacle_scenarios.mp4
@@ -376,26 +377,54 @@ def gif_preview(mp4, gif, width=720, speedup=2.0, fps=8, colors=96):
 
 
 # ---------------------------------------------------------------- explorer
-def explorer(gr, out):
-    keep = lambda r: r["seed"] == 1
+def explorer(runs, out, web=None):
+    """Interactive page with two sliders (fog, obstacles); every simulated combination is one cell.
+
+    out: self-contained HTML with every replay embedded (works offline).
+    web: optional folder for a hosted copy: index.html plus play/<fog>__<obstacles>.json fetched on demand.
+    """
     lite = lambda r: {k: r[k] for k in ("mode", "density", "env", "seed", "visibility_m", "extinction", "p_false_alarm",
                                        "r_eff", "n_truth", "n_cuboids", "n_distractors", "t_end", "completed",
                                        "coverage_curve")} | {
         "m": {k: (None if not np.isfinite(get(r, k)) else round(get(r, k), 5)) for k, *_ in METRICS}}
     walls = [dict(c=o["center"], s=o["size"], yaw=float(np.radians(o.get("yaw_deg", 0.0))))
              for o in world.structure() if o["type"] == "box"]
+    fog, obs = {}, {}
+    for r in runs:
+        fog.setdefault(r["env"], r)
+        obs.setdefault(r["density"], r)
+    order = {d: i for i, d in enumerate(world.DENSITY)}
+    fog_ax = [dict(id=k, label=fog_label(vis_key(r)), tick="clear" if r["visibility_m"] is None else f"{r['visibility_m']:g}",
+                   vis=r["visibility_m"], r_eff=r["r_eff"], ext=r["extinction"])
+              for k, r in sorted(fog.items(), key=lambda kv: -vis_key(kv[1]))]
+    obs_ax = [dict(id=k, name=OBST_NAME.get(k, k), label=f"{OBST_NAME.get(k, k)} ({world.DENSITY[k][0]} cuboids)",
+                   tick=str(world.DENSITY[k][0]), nc=world.DENSITY[k][0], nd=world.DENSITY[k][1])
+              for k in sorted(obs, key=lambda d: world.DENSITY[d][0] + 0.01 * order[d])]
+    cells, plays = {}, {}
+    for r in runs:
+        key = f"{r['env']}|{r['density']}"
+        c = cells.setdefault(key, dict(id=key, runs=[]))
+        c["runs"].append(lite(r))
+        if r["seed"] == 1:
+            plays.setdefault(key, {})[r["mode"]] = r["playback"]
     data = dict(metrics=[dict(key=k, label=l, scale=s, unit=u, better=b) for k, l, s, u, b in METRICS],
-                walls=walls, arena=list(world.ARENA), scenarios={})
-    for sc, levels in gr.items():
-        data["scenarios"][sc] = []
-        for lid, lab, rs in levels:
-            data["scenarios"][sc].append(dict(
-                id=lid, label=lab,
-                runs=[lite(r) for r in rs],
-                play={r["mode"]: r["playback"] for r in rs if keep(r)}))
+                walls=walls, arena=list(world.ARENA), fog=fog_ax, obs=obs_ax, cells=cells,
+                start=["fog_25m" if "fog_25m" in fog else fog_ax[0]["id"], "dense" if "dense" in obs else obs_ax[0]["id"]])
     tpl = open(os.path.join(HERE, "explorer_template.html")).read()
     three = open(os.path.join(HERE, "vendor", "three.min.js")).read()      # three.js r128 (MIT), inlined for offline use
-    html = tpl.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":"))).replace("/*__THREE__*/", three)
+    page = lambda d: tpl.replace("/*__DATA__*/null", json.dumps(d, separators=(",", ":"))).replace("/*__THREE__*/", three)
+    if web:
+        os.makedirs(os.path.join(web, "play"), exist_ok=True)
+        for key, pb in plays.items():
+            name = "play/" + key.replace("|", "__") + ".json"
+            json.dump(pb, open(os.path.join(web, name), "w"), separators=(",", ":"))
+            cells[key]["file"] = name
+        open(os.path.join(web, "index.html"), "w").write(page(data))
+        for key in plays:
+            del cells[key]["file"]
+    for key, pb in plays.items():
+        cells[key]["play"] = pb
+    html = page(data)
     open(out, "w").write(html)
     return len(html)
 
@@ -471,6 +500,7 @@ def _render_job(job):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-video", action="store_true")
+    ap.add_argument("--web", help="also write a hosted copy (index.html + play/*.json loaded on demand) to this folder")
     a = ap.parse_args()
     runs = load()
     gr = groups(runs)
@@ -482,7 +512,7 @@ def main():
     sweep_figure(gr["obstacles"], "obstacle level (clear air)", "obstacle_sweep_results.png",
                  [k for k in keys if k != "false_rate_raw"] + ["path_total", "collisions"])
     write_results(gr)
-    size = explorer(gr, os.path.join(HERE, "outputs", "scenario_explorer.html"))
+    size = explorer(runs, os.path.join(HERE, "outputs", "scenario_explorer.html"), web=a.web)
     print(f"explorer: {size / 1e6:.1f} MB")
     if not a.no_video:
         pick = lambda lv, ids: [(lab, next(r for r in rs if r["mode"] == "collab" and r["seed"] == 1))
